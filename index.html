@@ -148,18 +148,7 @@
       cursor: pointer;
       box-shadow: var(--shadow);
     }
-
-    .fps-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .pwa-banner {
+.pwa-banner {
       display: none;
       background: var(--card);
       border: 1px solid var(--border);
@@ -782,7 +771,6 @@
       <h1>iPhone Diagnostics</h1>
       <div class="header-right">
         <button type="button" class="theme-btn" id="themeToggleBtn" onclick="cycleTheme()">🎨 Sáng</button>
-        <div class="fps-badge" id="fpsBadge">Đo FPS...</div>
       </div>
     </header>
 
@@ -981,7 +969,7 @@
 
       <div class="speaker-sub-grid">
         <button type="button" class="spk-btn" onclick="playLongSpeakerTone(this)">
-          🔊 Rung loa
+          🔊 Vệ sinh loa
           <span class="sub">Âm trầm · 1 phút</span>
         </button>
         <button type="button" class="spk-btn" onclick="playWavStereo(250, 'both', this)">
@@ -1001,6 +989,7 @@
       <p class="note">
         <strong>Lưu ý:</strong> Bài test gửi tín hiệu riêng vào kênh trái hoặc phải. iPhone/Safari có thể định tuyến hoặc trộn âm thanh, nên việc chọn một kênh không đảm bảo chỉ một loa vật lý phát. Nếu nghe cả hai bên, hãy kiểm tra Mono Audio và thiết bị âm thanh đang kết nối.
       </p>
+      <p class="note">Vệ sinh khe loa: dùng cọ lông mềm, sạch và khô, chải nhẹ. Không thấm cồn hoặc nước vào cọ; tránh để ẩm lọt vào khe loa.</p>
       <p class="note speaker-warning"><strong>Âm lượng:</strong> Tăng bằng nút iPhone trước khi phát. Trang web không thể tự tăng âm lượng hệ thống; bấm “Tắt tiếng” để dừng ngay.</p>
       <p class="note" id="speakerStatus" aria-live="polite"></p>
       <div class="btn-row">
@@ -1141,34 +1130,6 @@
       speaker: 'Loa trên & Loa dưới',
       gyro: 'Cảm biến xoay (Gyro)'
     };
-
-    // Đo FPS liên tục mỗi 1 giây và tự reset khi ẩn/hiện ứng dụng
-    let latestFps = 'Đang đo';
-    let frameCount = 0;
-    let lastFpsTime = performance.now();
-    const fpsBadge = document.getElementById('fpsBadge');
-
-    function trackFps(now) {
-      frameCount++;
-      const elapsed = now - lastFpsTime;
-      if (elapsed >= 1000) {
-        const measuredFps = Math.round((frameCount * 1000) / elapsed);
-        latestFps = `${measuredFps} FPS`;
-        if (fpsBadge) fpsBadge.textContent = latestFps;
-        frameCount = 0;
-        lastFpsTime = now;
-      }
-      requestAnimationFrame(trackFps);
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
-        frameCount = 0;
-        lastFpsTime = performance.now();
-      }
-    });
-
-    requestAnimationFrame(trackFps);
 
     let currentStream = null;
     let micAudioCtx = null;
@@ -1319,7 +1280,6 @@
         lines.push(`📱 Thiết bị: ${deviceName}`);
       }
       lines.push(`🕒 Thời gian: ${nowStr}`);
-      lines.push(`📊 FPS trang web: ${latestFps}`);
       lines.push('--------------------------------');
 
       Object.keys(testResults).forEach((key, index) => {
