@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+
+  <!-- Cấu hình chạy tràn viền qua cả tai thỏ / Dynamic Island khi Thêm vào Màn hình chính iPhone -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="metaStatusBar" />
+  <meta name="apple-mobile-web-app-title" content="Test iPhone" />
+  <meta name="theme-color" content="#f1f5f9" id="metaThemeColor" />
+  <link rel="icon" type="image/svg+xml" href="ipdiag.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="ipdiag-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="ipdiag-180.png" />
+  <link rel="manifest" href="site.webmanifest" />
+
+  <title>iPhone Hardware Web Test</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --surface-sub: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-soft: rgba(2, 132, 199, 0.12);
+      --primary-text: #ffffff;
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --ghost-bg: #e2e8f0;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    html.theme-blue,
+    body.theme-blue {
+      --bg: #e0f2fe;
+      --card: #ffffff;
+      --surface-sub: #f0f9ff;
+      --border: #bae6fd;
+      --text: #0c4a6e;
+      --muted: #0369a1;
+      --primary: #0284c7;
+      --primary-soft: rgba(2, 132, 199, 0.14);
+      --primary-text: #ffffff;
+      --success: #15803d;
+      --success-soft: rgba(21, 128, 61, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --ghost-bg: #bae6fd;
+      --shadow: 0 4px 14px rgba(2, 132, 199, 0.08);
+    }
+
+    html.theme-dark,
+    body.theme-dark {
+      --bg: #0b0f19;
+      --card: #151c2c;
+      --surface-sub: #0b0f19;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-soft: rgba(56, 189, 248, 0.15);
+      --primary-text: #0b0f19;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.18);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --ghost-bg: rgba(255, 255, 255, 0.09);
+      --shadow: none;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html {
+      background-color: var(--bg);
+      min-height: 100%;
+      width: 100%;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+      padding: calc(env(safe-area-inset-top, 20px) + 10px) 16px calc(env(safe-area-inset-bottom, 20px) + 28px);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    html.lock-scroll,
+    body.lock-scroll {
+      overflow: hidden !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      background-color: #ffffff;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .fps-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pwa-banner {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .pwa-banner strong {
+      color: var(--primary);
+    }
+
+    /* Menu Grid */
+    .grid-menu {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .test-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 14px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 110px;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .test-card:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+
+    .test-card.passed {
+      border-color: var(--success);
+      border-width: 1.5px;
+    }
+
+    .test-card.failed {
+      border-color: var(--danger);
+      border-width: 1.5px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .icon-box {
+      width: 40px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .status-dot {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .test-card.passed .status-dot {
+      background: var(--success-soft);
+      border-color: transparent;
+      color: var(--success);
+    }
+
+    .test-card.failed .status-dot {
+      background: var(--danger-soft);
+      border-color: transparent;
+      color: var(--danger);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .main-footer {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Panel chi tiết từng bài test */
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-top: 4px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .btn {
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active { opacity: 0.85; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--primary-text); width: 100%; }
+    .btn-success { background: var(--success); color: #ffffff; flex: 1; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); flex: 1; border: 1px solid rgba(220, 38, 38, 0.3); }
+    .btn-ghost { background: var(--ghost-bg); color: var(--text); }
+    .btn-rec { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(220, 38, 38, 0.35); flex: 1; }
+    .btn-rec.recording { background: var(--danger); color: #ffffff; }
+    .btn-play-rec { background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(2, 132, 199, 0.35); flex: 1; }
+    .btn-play-rec.playing { background: var(--primary); color: var(--primary-text); }
+    .btn-row { display: flex; gap: 10px; margin-top: 14px; }
+
+    /* Tùy chỉnh kích thước ô cảm ứng Samsung tự do */
+    .size-picker {
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .size-picker-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .size-picker-label strong {
+      color: var(--primary);
+      font-size: 13px;
+    }
+
+    .size-slider {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 6px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .size-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .size-opt {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .size-opt.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Report Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background: rgba(15, 23, 42, 0.65);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .input-field {
+      width: 100%;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    .report-preview {
+      width: 100%;
+      height: 210px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      resize: none;
+      -webkit-user-select: text;
+      user-select: text;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* 1. Fullscreen Color Test */
+    #colorOverlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      z-index: 9999;
+      background: #ff0000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    #colorHint {
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    /* 2. Touch Canvas 2 Lớp Kiểu Samsung */
+    #touchOverlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      z-index: 9999;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    .touch-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    #gridCanvas {
+      z-index: 1;
+    }
+
+    #lineCanvas {
+      z-index: 2;
+      background: transparent;
+    }
+
+    #safeAreaProbe {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .touch-floating-bar {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      padding: 8px 12px;
+      border-radius: 999px;
+      z-index: 10000;
+      transition: opacity 0.15s ease;
+    }
+
+    .touch-floating-bar.faded {
+      opacity: 0.15;
+      pointer-events: none;
+    }
+
+    .hud-stat {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .hud-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 3. Camera */
+    .cam-mode-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cam-mode-bar .cam-empty {
+      grid-column: 1 / -1;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 0;
+    }
+
+    .cam-mode-btn {
+      -webkit-appearance: none;
+      appearance: none;
+      font-family: inherit;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .cam-mode-btn .cam-sub {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .cam-mode-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    #cameraStatus.cam-warn { color: var(--danger); font-weight: 700; }
+
+    .video-box {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: #0f172a;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 4. Mic Visualizer & Record */
+    .meter-wrap {
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .meter-bar-bg {
+      width: 100%;
+      height: 22px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .meter-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444);
+    }
+
+    /* 5. Speaker Grid */
+    .speaker-main-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .speaker-sub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .speaker-warning {
+      color: #b45309;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    html.theme-dark .speaker-warning,
+    body.theme-dark .speaker-warning {
+      color: #fde68a;
+    }
+
+    .spk-btn {
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 14px 8px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .spk-btn span.sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .spk-btn.playing {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .spk-btn.playing span.sub {
+      color: var(--primary);
+    }
+
+    /* 6. Gyroscope Level */
+    .gyro-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+    }
+
+    .bubble-arena {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--surface-sub);
+      position: relative;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .crosshair {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px dashed var(--muted);
+    }
+
+    .bubble {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      position: absolute;
+    }
+
+    .axis-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .axis-item {
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .axis-lbl { font-size: 11px; color: var(--muted); }
+    .axis-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+
+    #rotateOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      background: var(--bg);
+      color: var(--text);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+      padding: 24px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    #rotateOverlay .rot-icon { font-size: 44px; line-height: 1; }
+    #rotateOverlay .rot-sub { font-size: 13px; font-weight: 600; color: var(--muted); }
+
+    @media (orientation: landscape) and (max-height: 520px) {
+      #rotateOverlay { display: flex; }
+    }
+
+    body.allow-rotate #rotateOverlay { display: none; }
+  </style>
+</head>
+<body>
+  <div id="safeAreaProbe" aria-hidden="true"></div>
+  <div class="container" id="mainContainer">
+    <header>
+      <h1>iPhone Diagnostics</h1>
+      <div class="header-right">
+        <button type="button" class="theme-btn" id="themeToggleBtn" onclick="cycleTheme()">🎨 Sáng</button>
+        <div class="fps-badge" id="fpsBadge">Đo FPS...</div>
+      </div>
+    </header>
+
+    <div class="pwa-banner" id="pwaBanner">
+      💡 Mở toàn màn hình: Trong Safari, bấm <strong>Chia sẻ → Thêm vào Màn hình chính</strong>, bật <strong>Mở dưới dạng ứng dụng web (Open as Web App)</strong>, rồi bấm Thêm. Nếu icon cũ vẫn mở trong Safari, hãy xóa icon đó và thêm lại theo cách này.
+    </div>
+
+    <div id="homeSection">
+      <div class="grid-menu" id="mainMenu">
+        <button type="button" class="test-card" id="card-screen" onclick="openTest('screen')">
+          <div class="card-top">
+            <div class="icon-box">RGB</div>
+            <span class="status-dot" id="badge-screen">Chưa test</span>
+          </div>
+          <div>
+            <div class="card-title">Màn hình & Điểm chết</div>
+            <div class="card-desc">Đỏ, Xanh, Trắng, Đen OLED</div>
+          </div>
+        </button>
+
+        <button type="button" class="test-card" id="card-touch" onclick="openTest('touch')">
+          <div class="card-top">
+            <div class="icon-box">Touch</div>
+            <span class="status-dot" id="badge-touch">Chưa test</span>
+          </div>
+          <div>
+            <div class="card-title">Cảm ứng kiểu Samsung</div>
+            <div class="card-desc">Ô viền quanh & 2 đường chéo X</div>
+          </div>
+        </button>
+
+        <button type="button" class="test-card" id="card-camera" onclick="openTest('camera')">
+          <div class="card-top">
+            <div class="icon-box">Cam</div>
+            <span class="status-dot" id="badge-camera">Chưa test</span>
+          </div>
+          <div>
+            <div class="card-title">Camera Trước / Sau</div>
+            <div class="card-desc">Chọn từng mục camera riêng</div>
+          </div>
+        </button>
+
+        <button type="button" class="test-card" id="card-mic" onclick="openTest('mic')">
+          <div class="card-top">
+            <div class="icon-box">Mic</div>
+            <span class="status-dot" id="badge-mic">Chưa test</span>
+          </div>
+          <div>
+            <div class="card-title">Micro thu âm</div>
+            <div class="card-desc">Đo sóng âm & ghi 10s nghe lại</div>
+          </div>
+        </button>
+
+        <button type="button" class="test-card" id="card-speaker" onclick="openTest('speaker')">
+          <div class="card-top">
+            <div class="icon-box">Loa</div>
+            <span class="status-dot" id="badge-speaker">Chưa test</span>
+          </div>
+          <div>
+            <div class="card-title">Loa Trên & Loa Dưới</div>
+            <div class="card-desc">Kiểm tra tín hiệu trái / phải</div>
+          </div>
+        </button>
+
+        <button type="button" class="test-card" id="card-gyro" onclick="openTest('gyro')">
+          <div class="card-top">
+            <div class="icon-box">Gyro</div>
+            <span class="status-dot" id="badge-gyro">Chưa test</span>
+          </div>
+          <div>
+            <div class="card-title">Cảm biến xoay & Lắc</div>
+            <div class="card-desc">Con quay hồi chuyển 3 trục</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="main-footer">
+        <button type="button" class="btn btn-ghost" onclick="resetAllStatus()">Làm mới</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="openReportModal()">Xuất phiếu kiểm tra</button>
+      </div>
+    </div>
+
+    <!-- 1. Panel Màn hình -->
+    <div class="panel" id="panel-screen">
+      <div class="panel-header">
+        <div class="panel-title">1. Test Màn hình & Điểm chết</div>
+        <button type="button" class="btn btn-ghost" onclick="closeAllTests()">Đóng</button>
+      </div>
+      <p class="note">Màn hình sẽ chuyển sang chế độ phủ kín toàn bộ màu đơn sắc (Đỏ, Xanh lá, Xanh dương, Trắng, Đen, Xám). Chạm vào màn hình để đổi màu liên tiếp.</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="startColorTest()">Bắt đầu phủ màu toàn màn hình</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-danger" onclick="setStatus('screen', false)">LỖI ✕</button>
+        <button type="button" class="btn btn-success" onclick="setStatus('screen', true)">ĐẠT ✓</button>
+      </div>
+    </div>
+
+    <!-- 2. Panel Cảm ứng -->
+    <div class="panel" id="panel-touch">
+      <div class="panel-header">
+        <div class="panel-title">2. Test Cảm ứng Kiểu Samsung</div>
+        <button type="button" class="btn btn-ghost" onclick="closeAllTests()">Đóng</button>
+      </div>
+      <p class="note">Khung ô vuông bao quanh 4 viền và 2 đường chéo chữ X bằng các thanh chữ nhật xếp chồng liên tiếp chuẩn Samsung *#0*#, tự động dời xuống dưới tai thỏ / Dynamic Island.</p>
+
+      <div class="size-picker">
+        <div class="size-picker-label">
+          <span>Kích thước ô (tùy chỉnh):</span>
+          <strong id="cellSizeLabel">30px (Chuẩn Samsung)</strong>
+        </div>
+        <input type="range" class="size-slider" id="cellSizeSlider" min="16" max="50" step="2" value="30" oninput="onSlideCellSize(this.value)" />
+        <div class="size-options">
+          <button type="button" class="size-opt" id="sizeOpt-22" onclick="setTouchCellSize(22)">Nhỏ (22px)</button>
+          <button type="button" class="size-opt active" id="sizeOpt-30" onclick="setTouchCellSize(30)">Chuẩn (30px)</button>
+          <button type="button" class="size-opt" id="sizeOpt-40" onclick="setTouchCellSize(40)">Lớn (40px)</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="startTouchTest()">Mở lưới cảm ứng Samsung</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-danger" onclick="setStatus('touch', false)">LỖI ✕</button>
+        <button type="button" class="btn btn-success" onclick="setStatus('touch', true)">ĐẠT ✓</button>
+      </div>
+    </div>
+
+    <!-- 3. Panel Camera -->
+    <div class="panel" id="panel-camera">
+      <div class="panel-header">
+        <div class="panel-title">3. Test Các Mục Camera</div>
+        <button type="button" class="btn btn-ghost" onclick="closeAllTests()">Đóng</button>
+      </div>
+
+      <div class="cam-mode-bar" id="camModeBar">
+        <div class="cam-empty">Đang đọc danh sách camera...</div>
+      </div>
+
+      <div class="video-box">
+        <video id="camPreview" autoplay playsinline muted></video>
+      </div>
+      <p class="note" id="cameraStatus">Nhấn Cam Trước hoặc chọn loại Cam Sau để mở camera.</p>
+      <p class="note" id="cameraList"></p>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-danger" onclick="setStatus('camera', false)">LỖI ✕</button>
+        <button type="button" class="btn btn-success" onclick="setStatus('camera', true)">ĐẠT ✓</button>
+      </div>
+    </div>
+
+    <!-- 4. Panel Micro -->
+    <div class="panel" id="panel-mic">
+      <div class="panel-header">
+        <div class="panel-title">4. Test Micro Thu Âm</div>
+        <button type="button" class="btn btn-ghost" onclick="closeAllTests()">Đóng</button>
+      </div>
+      <div class="meter-wrap">
+        <div style="display:flex; justify-content:space-between; font-size:13px;">
+          <span>Mức tín hiệu thu vào:</span>
+          <strong id="micLevelText">0%</strong>
+        </div>
+        <div class="meter-bar-bg">
+          <div class="meter-bar-fill" id="micBar"></div>
+        </div>
+        <div class="note" id="micStatus">Hãy nói hoặc gõ nhẹ cạnh đáy máy, sau đó bấm Ghi âm 10 giây để nghe thử độ rè của mic.</div>
+
+        <div class="btn-row" style="margin-top: 12px;">
+          <button type="button" class="btn btn-rec" id="btnRecord10s" onclick="startMicRecord10s()">🎙️ Ghi âm 10 giây</button>
+          <button type="button" class="btn btn-play-rec" id="btnPlayRecord" onclick="playMicRecording()" disabled>▶️ Phát lại</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-danger" onclick="setStatus('mic', false)">LỖI ✕</button>
+        <button type="button" class="btn btn-success" onclick="setStatus('mic', true)">ĐẠT ✓</button>
+      </div>
+    </div>
+
+    <!-- 5. Panel Loa -->
+    <div class="panel" id="panel-speaker">
+      <div class="panel-header">
+        <div class="panel-title">5. Kiểm Tra Kênh Âm Thanh</div>
+        <button type="button" class="btn btn-ghost" onclick="closeAllTests()">Đóng</button>
+      </div>
+
+      <div class="speaker-main-pair">
+        <button type="button" class="spk-btn" onclick="playWavStereo(750, 'top', this)">
+          🔊 Chỉ Loa Trên
+          <span class="sub">Loa thoại (Kênh Trái)</span>
+        </button>
+        <button type="button" class="spk-btn" onclick="playWavStereo(750, 'bottom', this)">
+          🔊 Chỉ Loa Dưới
+          <span class="sub">Loa đáy (Kênh Phải)</span>
+        </button>
+      </div>
+
+      <div class="speaker-sub-grid">
+        <button type="button" class="spk-btn" onclick="playLongSpeakerTone(this)">
+          🔊 Rung loa
+          <span class="sub">Âm trầm · 1 phút</span>
+        </button>
+        <button type="button" class="spk-btn" onclick="playWavStereo(250, 'both', this)">
+          2 loa Trầm
+          <span class="sub">250Hz</span>
+        </button>
+        <button type="button" class="spk-btn" onclick="playWavStereo(3500, 'both', this)">
+          2 loa Cao
+          <span class="sub">3.5kHz</span>
+        </button>
+        <button type="button" class="spk-btn" style="color:var(--danger);" onclick="stopTone()">
+          Tắt tiếng
+          <span class="sub">Dừng phát</span>
+        </button>
+      </div>
+
+      <p class="note">
+        <strong>Lưu ý:</strong> Bài test gửi tín hiệu riêng vào kênh trái hoặc phải. iPhone/Safari có thể định tuyến hoặc trộn âm thanh, nên việc chọn một kênh không đảm bảo chỉ một loa vật lý phát. Nếu nghe cả hai bên, hãy kiểm tra Mono Audio và thiết bị âm thanh đang kết nối.
+      </p>
+      <p class="note speaker-warning"><strong>Âm lượng:</strong> Tăng bằng nút iPhone trước khi phát. Trang web không thể tự tăng âm lượng hệ thống; bấm “Tắt tiếng” để dừng ngay.</p>
+      <p class="note" id="speakerStatus" aria-live="polite"></p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-danger" onclick="setStatus('speaker', false)">LỖI ✕</button>
+        <button type="button" class="btn btn-success" onclick="setStatus('speaker', true)">ĐẠT ✓</button>
+      </div>
+    </div>
+
+    <!-- 6. Panel Cảm biến xoay -->
+    <div class="panel" id="panel-gyro">
+      <div class="panel-header">
+        <div class="panel-title">6. Test Cảm biến xoay (Gyro)</div>
+        <button type="button" class="btn btn-ghost" onclick="closeAllTests()">Đóng</button>
+      </div>
+      <div class="gyro-box">
+        <div class="bubble-arena">
+          <div class="crosshair"></div>
+          <div class="bubble" id="gyroBubble"></div>
+        </div>
+        <div class="axis-grid">
+          <div class="axis-item">
+            <div class="axis-lbl">Xoay (Alpha)</div>
+            <div class="axis-val" id="valAlpha">0°</div>
+          </div>
+          <div class="axis-item">
+            <div class="axis-lbl">Nghiêng dọc (Beta)</div>
+            <div class="axis-val" id="valBeta">0°</div>
+          </div>
+          <div class="axis-item">
+            <div class="axis-lbl">Nghiêng ngang (Gamma)</div>
+            <div class="axis-val" id="valGamma">0°</div>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" id="btnGyroPerm" onclick="startGyroTest()">Kích hoạt cảm biến xoay</button>
+      <div class="btn-row">
+        <button type="button" class="btn btn-danger" onclick="setStatus('gyro', false)">LỖI ✕</button>
+        <button type="button" class="btn btn-success" onclick="setStatus('gyro', true)">ĐẠT ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Xuất phiếu kiểm tra -->
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal-box">
+      <div class="panel-header">
+        <div class="panel-title">Phiếu Kiểm Tra Chức Năng</div>
+        <button type="button" class="btn btn-ghost" style="padding:8px 12px; font-size:12px;" onclick="closeReportModal()">Đóng</button>
+      </div>
+      <input type="text" class="input-field" id="deviceModelInput" placeholder="Nhập tên máy / IMEI (VD: iPhone 13 Pro Max - 8921)" oninput="generateReportText()" />
+      <textarea class="report-preview" id="reportTextarea" readonly></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn btn-success" id="copyReportBtn" onclick="copyReportText()">Copy phiếu gửi khách</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay Fullscreen Màu -->
+  <div id="colorOverlay" onclick="nextColor()">
+    <div id="colorHint">Đỏ (1/6) - Chạm để đổi màu</div>
+  </div>
+
+  <!-- Overlay Fullscreen Cảm ứng Kiểu Samsung -->
+  <div id="touchOverlay">
+    <canvas id="gridCanvas" class="touch-layer"></canvas>
+    <canvas id="lineCanvas" class="touch-layer"></canvas>
+    <div class="touch-floating-bar" id="touchFloatingBar">
+      <span class="hud-stat" id="touchStats">0% | 0 ngón</span>
+      <button type="button" class="hud-btn" style="background:rgba(255,255,255,0.16); color:#fff;" onclick="resetTouchGrid()">Xóa</button>
+      <button type="button" class="hud-btn" style="background:var(--success); color:#ffffff;" onclick="stopTouchTest()">Xong</button>
+    </div>
+  </div>
+
+  <div id="rotateOverlay" aria-live="polite">
+    <div class="rot-icon">📱</div>
+    <div>Hãy xoay máy về chiều dọc</div>
+    <div class="rot-sub">Trang này chỉ dùng ở chiều dọc. Nội dung vẫn giữ nguyên khi bạn xoay lại.</div>
+  </div>
+
+  <script>
+    const themes = [
+      { id: 'light', className: '', label: '🎨 Sáng', themeColor: '#f1f5f9' },
+      { id: 'blue', className: 'theme-blue', label: '🎨 Xanh Pro', themeColor: '#e0f2fe' },
+      { id: 'dark', className: 'theme-dark', label: '🎨 Tối', themeColor: '#0b0f19' }
+    ];
+    let currentThemeIdx = 0;
+
+    function applyTheme(idx) {
+      currentThemeIdx = idx;
+      const t = themes[idx];
+      const htmlEl = document.documentElement;
+      const bodyEl = document.body;
+
+      htmlEl.classList.remove('theme-blue', 'theme-dark');
+      bodyEl.classList.remove('theme-blue', 'theme-dark');
+
+      if (t.className) {
+        htmlEl.classList.add(t.className);
+        bodyEl.classList.add(t.className);
+      }
+
+      document.getElementById('themeToggleBtn').textContent = t.label;
+      const metaTheme = document.getElementById('metaThemeColor');
+      if (metaTheme) metaTheme.setAttribute('content', t.themeColor);
+
+      try { localStorage.setItem('diag_theme_id', t.id); } catch (e) {}
+    }
+
+    function cycleTheme() {
+      applyTheme((currentThemeIdx + 1) % themes.length);
+    }
+
+    try {
+      const savedTheme = localStorage.getItem('diag_theme_id');
+      const foundIdx = themes.findIndex(t => t.id === savedTheme);
+      if (foundIdx >= 0) applyTheme(foundIdx);
+    } catch (e) {}
+
+    const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+    if (!isStandalone && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+      document.getElementById('pwaBanner').style.display = 'block';
+    }
+
+    const testResults = {
+      screen: null,
+      touch: null,
+      camera: null,
+      mic: null,
+      speaker: null,
+      gyro: null
+    };
+
+    const testLabels = {
+      screen: 'Màn hình & Điểm chết',
+      touch: 'Cảm ứng kiểu Samsung',
+      camera: 'Camera Trước / Sau',
+      mic: 'Micro thu âm',
+      speaker: 'Loa trên & Loa dưới',
+      gyro: 'Cảm biến xoay (Gyro)'
+    };
+
+    // Đo FPS liên tục mỗi 1 giây và tự reset khi ẩn/hiện ứng dụng
+    let latestFps = 'Đang đo';
+    let frameCount = 0;
+    let lastFpsTime = performance.now();
+    const fpsBadge = document.getElementById('fpsBadge');
+
+    function trackFps(now) {
+      frameCount++;
+      const elapsed = now - lastFpsTime;
+      if (elapsed >= 1000) {
+        const measuredFps = Math.round((frameCount * 1000) / elapsed);
+        latestFps = `${measuredFps} FPS`;
+        if (fpsBadge) fpsBadge.textContent = latestFps;
+        frameCount = 0;
+        lastFpsTime = now;
+      }
+      requestAnimationFrame(trackFps);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        frameCount = 0;
+        lastFpsTime = performance.now();
+      }
+    });
+
+    requestAnimationFrame(trackFps);
+
+    let currentStream = null;
+    let micAudioCtx = null;
+    let micAnimId = null;
+    let micProcessorNode = null;
+    let isMicRecording = false;
+    let micRecordedChunks = [];
+    let micRecordedSamples = 0;
+    let micRecordTimer = null;
+    let micPlaybackAudio = null;
+    let micPlaybackUrl = null;
+
+    function stopMicPlayback() {
+      if (micPlaybackAudio) {
+        try {
+          micPlaybackAudio.pause();
+          micPlaybackAudio.src = '';
+        } catch (e) {}
+        micPlaybackAudio = null;
+      }
+      const btnPlay = document.getElementById('btnPlayRecord');
+      if (btnPlay) {
+        btnPlay.classList.remove('playing');
+        btnPlay.textContent = '▶️ Phát lại';
+      }
+    }
+
+    function cleanupMicRecording() {
+      isMicRecording = false;
+      if (micRecordTimer) {
+        clearInterval(micRecordTimer);
+        micRecordTimer = null;
+      }
+      stopMicPlayback();
+      if (micPlaybackUrl) {
+        try { URL.revokeObjectURL(micPlaybackUrl); } catch (e) {}
+        micPlaybackUrl = null;
+      }
+      micRecordedChunks = [];
+      micRecordedSamples = 0;
+      const btnRec = document.getElementById('btnRecord10s');
+      const btnPlay = document.getElementById('btnPlayRecord');
+      if (btnRec) {
+        btnRec.classList.remove('recording');
+        btnRec.disabled = false;
+        btnRec.textContent = '🎙️ Ghi âm 10 giây';
+      }
+      if (btnPlay) {
+        btnPlay.disabled = true;
+      }
+    }
+
+    function stopHardwareStreams() {
+      camReqId++;
+      if (currentStream) {
+        currentStream.getTracks().forEach(t => t.stop());
+        currentStream = null;
+      }
+      const videoEl = document.getElementById('camPreview');
+      if (videoEl) videoEl.srcObject = null;
+      if (micAnimId) {
+        cancelAnimationFrame(micAnimId);
+        micAnimId = null;
+      }
+      cleanupMicRecording();
+      if (micProcessorNode) {
+        try { micProcessorNode.disconnect(); } catch (e) {}
+        micProcessorNode = null;
+      }
+      if (micAudioCtx) {
+        try { micAudioCtx.close(); } catch (e) {}
+        micAudioCtx = null;
+      }
+      stopTone();
+      window.removeEventListener('deviceorientation', handleOrientation);
+      const btnGyro = document.getElementById('btnGyroPerm');
+      if (btnGyro) btnGyro.textContent = 'Kích hoạt cảm biến xoay';
+    }
+
+    function openTest(name) {
+      stopHardwareStreams();
+      document.getElementById('homeSection').style.display = 'none';
+      document.getElementById('pwaBanner').style.display = 'none';
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      const targetPanel = document.getElementById(`panel-${name}`);
+      if (targetPanel) targetPanel.classList.add('active');
+      document.body.classList.toggle('allow-rotate', name === 'gyro');
+
+      if (name === 'camera') { camSelectedId = null; renderCameraButtons(null); openSelectedCamera(); }
+      if (name === 'mic') startMic();
+    }
+
+    function closeAllTests() {
+      stopHardwareStreams();
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.body.classList.remove('allow-rotate');
+      document.getElementById('homeSection').style.display = 'block';
+      if (!isStandalone && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+        document.getElementById('pwaBanner').style.display = 'block';
+      }
+    }
+
+    function setStatus(name, isPassed) {
+      testResults[name] = isPassed;
+      const card = document.getElementById(`card-${name}`);
+      const badge = document.getElementById(`badge-${name}`);
+      card.classList.remove('passed', 'failed');
+      if (isPassed) {
+        card.classList.add('passed');
+        badge.textContent = 'ĐẠT ✓';
+      } else {
+        card.classList.add('failed');
+        badge.textContent = 'LỖI ✕';
+      }
+      closeAllTests();
+    }
+
+    function resetAllStatus() {
+      Object.keys(testResults).forEach(key => {
+        testResults[key] = null;
+        const card = document.getElementById(`card-${key}`);
+        const badge = document.getElementById(`badge-${key}`);
+        card.classList.remove('passed', 'failed');
+        badge.textContent = 'Chưa test';
+      });
+      document.getElementById('deviceModelInput').value = '';
+    }
+
+    function formatDateTime(date) {
+      const dd = String(date.getDate()).padStart(2, '0');
+      const mm = String(date.getMonth() + 1).padStart(2, '0');
+      const yyyy = date.getFullYear();
+      const hh = String(date.getHours()).padStart(2, '0');
+      const min = String(date.getMinutes()).padStart(2, '0');
+      return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+    }
+
+    function generateReportText() {
+      const deviceName = document.getElementById('deviceModelInput').value.trim();
+      const nowStr = formatDateTime(new Date());
+
+      let passCount = 0;
+      let failCount = 0;
+      const lines = [];
+
+      lines.push('📋 PHIẾU KIỂM TRA CHỨC NĂNG IPHONE');
+      if (deviceName) {
+        lines.push(`📱 Thiết bị: ${deviceName}`);
+      }
+      lines.push(`🕒 Thời gian: ${nowStr}`);
+      lines.push(`📊 FPS trang web: ${latestFps}`);
+      lines.push('--------------------------------');
+
+      Object.keys(testResults).forEach((key, index) => {
+        const val = testResults[key];
+        let statusStr = '⚪ Chưa kiểm tra';
+        if (val === true) {
+          statusStr = '✅ ĐẠT';
+          passCount++;
+        } else if (val === false) {
+          statusStr = '❌ LỖI';
+          failCount++;
+        }
+        lines.push(`${index + 1}. ${testLabels[key]}: ${statusStr}`);
+      });
+
+      lines.push('--------------------------------');
+      lines.push(`Tổng kết: ${passCount}/6 Đạt | ${failCount} Lỗi`);
+
+      document.getElementById('reportTextarea').value = lines.join('\n');
+    }
+
+    function openReportModal() {
+      generateReportText();
+      document.getElementById('copyReportBtn').textContent = 'Copy phiếu gửi khách';
+      document.getElementById('reportModal').classList.add('open');
+    }
+
+    function closeReportModal() {
+      document.getElementById('reportModal').classList.remove('open');
+    }
+
+    async function copyReportText() {
+      const textarea = document.getElementById('reportTextarea');
+      const copyBtn = document.getElementById('copyReportBtn');
+      try {
+        await navigator.clipboard.writeText(textarea.value);
+        copyBtn.textContent = 'Đã copy vào bộ nhớ tạm ✓';
+      } catch (err) {
+        textarea.select();
+        document.execCommand('copy');
+        copyBtn.textContent = 'Đã copy phiếu ✓';
+      }
+      setTimeout(() => {
+        copyBtn.textContent = 'Copy phiếu gửi khách';
+      }, 2500);
+    }
+
+    // --- 1. Test Màn hình ---
+    const testColors = [
+      { hex: '#ff0000', label: 'Đỏ (1/6) - Soi điểm chết' },
+      { hex: '#00ff00', label: 'Xanh lá (2/6) - Soi điểm chết' },
+      { hex: '#0000ff', label: 'Xanh dương (3/6) - Soi điểm chết' },
+      { hex: '#ffffff', label: 'Trắng (4/6) - Soi ám vàng / hở sáng' },
+      { hex: '#000000', label: 'Đen (5/6) - Soi điểm sáng OLED' },
+      { hex: '#404040', label: 'Xám tối (6/6) - Soi ám màn / lưu ảnh' }
+    ];
+    let colorIdx = 0;
+
+    function lockFullViewport(enable) {
+      document.documentElement.classList.toggle('lock-scroll', enable);
+      document.body.classList.toggle('lock-scroll', enable);
+    }
+
+    function startColorTest() {
+      colorIdx = 0;
+      document.getElementById('mainContainer').style.display = 'none';
+      lockFullViewport(true);
+      const overlay = document.getElementById('colorOverlay');
+      overlay.style.display = 'flex';
+      applyColor();
+    }
+
+    function applyColor() {
+      const overlay = document.getElementById('colorOverlay');
+      const hint = document.getElementById('colorHint');
+      overlay.style.background = testColors[colorIdx].hex;
+      hint.textContent = testColors[colorIdx].label;
+    }
+
+    function nextColor() {
+      colorIdx++;
+      if (colorIdx >= testColors.length) {
+        document.getElementById('colorOverlay').style.display = 'none';
+        lockFullViewport(false);
+        document.getElementById('mainContainer').style.display = 'block';
+      } else {
+        applyColor();
+      }
+    }
+
+    // --- 2. Test Cảm ứng Kiểu Samsung (*#0*#) ---
+    const gridCanvas = document.getElementById('gridCanvas');
+    const gridCtx = gridCanvas.getContext('2d');
+    const lineCanvas = document.getElementById('lineCanvas');
+    const lineCtx = lineCanvas.getContext('2d');
+    const touchStats = document.getElementById('touchStats');
+    const floatingBar = document.getElementById('touchFloatingBar');
+    const safeAreaProbe = document.getElementById('safeAreaProbe');
+    const activeTouches = {};
+    const TOUCH_GAP_MS = 120;
+
+    let customCellSize = 30;
+    let targetBoxes = [];
+    let screenW = 0;
+    let screenH = 0;
+    let safeTopInset = 0;
+    let safeBottomInset = 0;
+    let currentFingers = 0;
+
+    function readSafeInsets() {
+      if (!safeAreaProbe) return { top: 0, bottom: 0 };
+      const cs = getComputedStyle(safeAreaProbe);
+      const top = Math.max(0, Math.round(parseFloat(cs.height) || 0));
+      const bottom = Math.max(0, Math.round(parseFloat(cs.paddingBottom) || 0));
+      const fallbackTop = (!top && isStandalone && /iPhone/.test(navigator.userAgent)) ? 44 : top;
+      const fallbackBottom = (!bottom && isStandalone && /iPhone/.test(navigator.userAgent)) ? 24 : bottom;
+      return { top: fallbackTop, bottom: fallbackBottom };
+    }
+
+    function onSlideCellSize(val) {
+      const sizePx = parseInt(val, 10) || 30;
+      customCellSize = sizePx;
+      const suffix = sizePx === 30 ? ' (Chuẩn Samsung)' : '';
+      document.getElementById('cellSizeLabel').textContent = `${sizePx}px${suffix}`;
+      document.querySelectorAll('.size-opt').forEach(btn => btn.classList.remove('active'));
+      const presetBtn = document.getElementById(`sizeOpt-${sizePx}`);
+      if (presetBtn) presetBtn.classList.add('active');
+    }
+
+    function setTouchCellSize(sizePx) {
+      document.getElementById('cellSizeSlider').value = sizePx;
+      onSlideCellSize(sizePx);
+    }
+
+    function buildSamsungBoxes(w, h, size, topOffset = 0, bottomOffset = 0) {
+      const boxes = [];
+      const clampedTop = Math.max(0, Math.min(topOffset, Math.max(0, h - size * 4)));
+      const clampedBottom = Math.max(0, Math.min(bottomOffset, Math.max(0, h - clampedTop - size * 4)));
+      const usableH = Math.max(size * 4, h - clampedTop - clampedBottom);
+
+      const cols = Math.max(5, Math.round(w / size));
+      const rows = Math.max(8, Math.round(usableH / size));
+      const boxW = w / cols;
+      const boxH = usableH / rows;
+
+      for (let c = 0; c < cols; c++) {
+        boxes.push({ x: c * boxW, y: clampedTop, w: boxW, h: boxH, hit: false });
+        boxes.push({ x: c * boxW, y: clampedTop + (rows - 1) * boxH, w: boxW, h: boxH, hit: false });
+      }
+      for (let r = 1; r < rows - 1; r++) {
+        boxes.push({ x: 0, y: clampedTop + r * boxH, w: boxW, h: boxH, hit: false });
+        boxes.push({ x: (cols - 1) * boxW, y: clampedTop + r * boxH, w: boxW, h: boxH, hit: false });
+      }
+
+      const innerLeft = boxW;
+      const innerRight = w - boxW;
+      const innerTop = clampedTop + boxH;
+      const innerBottom = clampedTop + usableH - boxH;
+      const innerW = innerRight - innerLeft;
+      const innerH = innerBottom - innerTop;
+
+      const diagBoxW = boxW;
+      const diagCount = Math.max(4, Math.round(innerH / (boxH * 0.45)));
+      const diagBoxH = innerH / diagCount;
+      const travelX = Math.max(0, innerW - diagBoxW);
+
+      for (let i = 0; i < diagCount; i++) {
+        const t = diagCount > 1 ? (i / (diagCount - 1)) : 0.5;
+        const y = innerTop + i * diagBoxH;
+
+        const x1 = innerLeft + t * travelX;
+        boxes.push({ x: x1, y: y, w: diagBoxW, h: diagBoxH, hit: false });
+
+        const x2 = innerLeft + (1 - t) * travelX;
+        if (Math.abs(x2 - x1) < diagBoxW * 0.85) {
+          boxes[boxes.length - 1].x = (x1 + x2) / 2;
+        } else {
+          boxes.push({ x: x2, y: y, w: diagBoxW, h: diagBoxH, hit: false });
+        }
+      }
+
+      return boxes;
+    }
+
+    function measureOverlaySize(overlay) {
+      const rect = overlay.getBoundingClientRect();
+      const w = Math.round(rect.width || window.innerWidth || document.documentElement.clientWidth || 390);
+      const h = Math.round(rect.height || window.innerHeight || document.documentElement.clientHeight || 844);
+      return { width: w, height: h };
+    }
+
+    function startTouchTest() {
+      document.getElementById('mainContainer').style.display = 'none';
+      lockFullViewport(true);
+
+      const overlay = document.getElementById('touchOverlay');
+      overlay.style.display = 'block';
+
+      const dim = measureOverlaySize(overlay);
+      screenW = dim.width;
+      screenH = dim.height;
+      const insets = readSafeInsets();
+      safeTopInset = insets.top;
+      safeBottomInset = insets.bottom;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+      gridCanvas.width = Math.round(screenW * dpr);
+      gridCanvas.height = Math.round(screenH * dpr);
+      gridCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      lineCanvas.width = Math.round(screenW * dpr);
+      lineCanvas.height = Math.round(screenH * dpr);
+      lineCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      resetTouchGrid();
+    }
+
+    function resetTouchGrid() {
+      targetBoxes = buildSamsungBoxes(screenW, screenH, customCellSize, safeTopInset, safeBottomInset);
+      currentFingers = 0;
+      for (let key in activeTouches) {
+        delete activeTouches[key];
+      }
+      floatingBar.classList.remove('faded');
+      lineCtx.clearRect(0, 0, screenW, screenH);
+      redrawTouchBoard();
+      updateTouchHUD();
+    }
+
+    function redrawTouchBoard() {
+      gridCtx.fillStyle = '#ffffff';
+      gridCtx.fillRect(0, 0, screenW, screenH);
+
+      for (let i = 0; i < targetBoxes.length; i++) {
+        const b = targetBoxes[i];
+        gridCtx.fillStyle = b.hit ? '#00ff00' : '#ffffff';
+        gridCtx.fillRect(b.x, b.y, b.w, b.h);
+        gridCtx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+        gridCtx.lineWidth = 1;
+        gridCtx.strokeRect(b.x + 0.5, b.y + 0.5, Math.max(1, b.w - 1), Math.max(1, b.h - 1));
+      }
+    }
+
+    function markCellAt(x, y) {
+      let changed = false;
+      for (let i = 0; i < targetBoxes.length; i++) {
+        const b = targetBoxes[i];
+        if (!b.hit && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
+          b.hit = true;
+          changed = true;
+        }
+      }
+      return changed;
+    }
+
+    function segmentHitsBox(x1, y1, x2, y2, b) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const p = [-dx, dx, -dy, dy];
+      const q = [x1 - b.x, b.x + b.w - x1, y1 - b.y, b.y + b.h - y1];
+      let t0 = 0, t1 = 1;
+      for (let i = 0; i < 4; i++) {
+        if (p[i] === 0) {
+          if (q[i] < 0) return false;
+        } else {
+          const r = q[i] / p[i];
+          if (p[i] < 0) {
+            if (r > t1) return false;
+            if (r > t0) t0 = r;
+          } else {
+            if (r < t0) return false;
+            if (r < t1) t1 = r;
+          }
+        }
+      }
+      return true;
+    }
+
+    function markSegment(x1, y1, x2, y2) {
+      let changed = false;
+      for (let i = 0; i < targetBoxes.length; i++) {
+        const b = targetBoxes[i];
+        if (!b.hit && segmentHitsBox(x1, y1, x2, y2, b)) {
+          b.hit = true;
+          changed = true;
+        }
+      }
+      return changed;
+    }
+
+    function updateTouchHUD() {
+      let filled = 0;
+      for (let i = 0; i < targetBoxes.length; i++) {
+        if (targetBoxes[i].hit) filled++;
+      }
+      const pct = targetBoxes.length > 0 ? Math.round((filled / targetBoxes.length) * 100) : 0;
+      touchStats.textContent = `${pct}% | ${currentFingers} ngón`;
+    }
+
+    function stopTouchTest() {
+      document.getElementById('touchOverlay').style.display = 'none';
+      lockFullViewport(false);
+      document.getElementById('mainContainer').style.display = 'block';
+    }
+
+    lineCanvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      floatingBar.classList.add('faded');
+      currentFingers = e.touches.length;
+      let changed = false;
+      for (let t of e.changedTouches) {
+        activeTouches[t.identifier] = { x: t.clientX, y: t.clientY, t: e.timeStamp };
+        if (markCellAt(t.clientX, t.clientY)) changed = true;
+        lineCtx.beginPath();
+        lineCtx.arc(t.clientX, t.clientY, 2.5, 0, Math.PI * 2);
+        lineCtx.fillStyle = '#000000';
+        lineCtx.fill();
+      }
+      if (changed) redrawTouchBoard();
+      updateTouchHUD();
+    }, { passive: false });
+
+    lineCanvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      currentFingers = e.touches.length;
+      let changed = false;
+      for (let t of e.changedTouches) {
+        const prev = activeTouches[t.identifier];
+        const continuous = prev && (e.timeStamp - prev.t) <= TOUCH_GAP_MS;
+        if (continuous) {
+          if (markSegment(prev.x, prev.y, t.clientX, t.clientY)) changed = true;
+        } else {
+          if (markCellAt(t.clientX, t.clientY)) changed = true;
+        }
+        if (prev) {
+          lineCtx.beginPath();
+          lineCtx.moveTo(prev.x, prev.y);
+          lineCtx.lineTo(t.clientX, t.clientY);
+          lineCtx.strokeStyle = '#000000';
+          lineCtx.lineWidth = 3;
+          lineCtx.lineCap = 'round';
+          lineCtx.lineJoin = 'round';
+          lineCtx.stroke();
+        }
+        activeTouches[t.identifier] = { x: t.clientX, y: t.clientY, t: e.timeStamp };
+      }
+      if (changed) redrawTouchBoard();
+      updateTouchHUD();
+    }, { passive: false });
+
+    function handleTouchEnd(e) {
+      e.preventDefault();
+      currentFingers = e.touches.length;
+      if (currentFingers === 0) {
+        floatingBar.classList.remove('faded');
+      }
+      for (let t of e.changedTouches) {
+        delete activeTouches[t.identifier];
+      }
+      updateTouchHUD();
+    }
+
+    lineCanvas.addEventListener('touchend', handleTouchEnd, { passive: false });
+    lineCanvas.addEventListener('touchcancel', handleTouchEnd, { passive: false });
+
+    // --- 3. Test Camera ---
+    let camSelectedId = null;
+    let camReqId = 0;
+    let camList = [];
+
+    const CAM_RE = {
+      desk: /desk|mặt bàn/i,
+      front: /front|user|selfie|truedepth|facetime|trước/i,
+      ultra: /ultra|siêu rộng|góc rộng|0[.,]5\s?x/i,
+      tele: /tele|viễn|\b[235]\s?x\b/i,
+      virtual: /dual|triple|kép/i
+    };
+
+    const CAM_KIND_INFO = {
+      back:    { icon: '📷', name: 'Cam Sau Chính', order: 0 },
+      ultra:   { icon: '🔍', name: 'Cam Siêu Rộng', order: 1 },
+      tele:    { icon: '🔭', name: 'Cam Tele', order: 2 },
+      front:   { icon: '🤳', name: 'Cam Trước', order: 3 },
+      virtual: { icon: '🔀', name: 'Cam Ghép (Dual/Triple)', order: 4 },
+      desk:    { icon: '🖥️', name: 'Desk View', order: 5 },
+      unknown: { icon: '📷', name: 'Camera', order: 6 }
+    };
+
+    const camSleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    function classifyCam(label) {
+      const l = (label || '').trim();
+      if (!l) return 'unknown';
+      if (CAM_RE.desk.test(l)) return 'desk';
+      if (CAM_RE.front.test(l)) return 'front';
+      if (CAM_RE.ultra.test(l)) return 'ultra';
+      if (CAM_RE.tele.test(l)) return 'tele';
+      if (CAM_RE.virtual.test(l)) return 'virtual';
+      return 'back';
+    }
+
+    async function readCameraList() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
+        const all = await navigator.mediaDevices.enumerateDevices();
+        return all.filter(d => d.kind === 'videoinput' && !['virtual', 'desk'].includes(classifyCam(d.label)));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function stopCameraStream() {
+      const had = !!currentStream;
+      if (currentStream) {
+        currentStream.getTracks().forEach(t => t.stop());
+        currentStream = null;
+      }
+      const videoEl = document.getElementById('camPreview');
+      if (videoEl) {
+        try { videoEl.pause(); } catch (e) {}
+        videoEl.srcObject = null;
+      }
+      return had;
+    }
+
+    function isCameraPanelOpen() {
+      const p = document.getElementById('panel-camera');
+      return !!(p && p.classList.contains('active'));
+    }
+
+    function showCamStatus(msg, isWarn) {
+      const el = document.getElementById('cameraStatus');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle('cam-warn', !!isWarn);
+    }
+
+    function renderCameraButtons(activeId) {
+      const bar = document.getElementById('camModeBar');
+      if (!bar) return;
+      bar.innerHTML = '';
+
+      if (!camList.length) {
+        const empty = document.createElement('div');
+        empty.className = 'cam-empty';
+        empty.textContent = 'Đang đọc danh sách camera...';
+        bar.appendChild(empty);
+        return;
+      }
+
+      const items = camList
+        .map((d, i) => ({ d, i, kind: classifyCam(d.label) }))
+        .sort((a, b) => (CAM_KIND_INFO[a.kind].order - CAM_KIND_INFO[b.kind].order) || (a.i - b.i));
+
+      items.forEach(({ d, i, kind }) => {
+        const info = CAM_KIND_INFO[kind];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cam-mode-btn' + (d.deviceId && d.deviceId === activeId ? ' active' : '');
+        btn.dataset.id = d.deviceId;
+
+        const title = document.createElement('span');
+        title.textContent = `${info.icon} ${kind === 'unknown' ? 'Camera ' + (i + 1) : info.name}`;
+        const sub = document.createElement('span');
+        sub.className = 'cam-sub';
+        sub.textContent = d.label || '(không có tên)';
+
+        btn.appendChild(title);
+        btn.appendChild(sub);
+        btn.onclick = () => selectCamera(d.deviceId);
+        bar.appendChild(btn);
+      });
+    }
+
+    async function openSelectedCamera() {
+      const myId = ++camReqId;
+      const wantId = camSelectedId;
+      const videoEl = document.getElementById('camPreview');
+      const say = (msg, warn) => { if (myId === camReqId) showCamStatus(msg, warn); };
+      const stale = () => myId !== camReqId || !isCameraPanelOpen();
+
+      const hadStream = stopCameraStream();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        say('Trình duyệt không hỗ trợ truy cập Camera (cần mở qua HTTPS).', true);
+        return;
+      }
+
+      const wantDev = wantId ? camList.find(d => d.deviceId === wantId) : null;
+      const wantName = wantDev ? (wantDev.label || 'camera đã chọn') : 'camera sau mặc định';
+      say(`Đang mở ${wantName}...`);
+
+      if (hadStream) await camSleep(300);
+      if (stale()) return;
+
+      let stream = null;
+      let lastErr = null;
+
+      for (let attempt = 0; attempt < 2 && !stream; attempt++) {
+        if (attempt > 0) {
+          await camSleep(400);
+          if (stale()) return;
+        }
+        try {
+          const video = { width: { ideal: 1280 }, height: { ideal: 720 } };
+          if (wantId) video.deviceId = { exact: wantId };
+          else video.facingMode = { ideal: 'environment' };
+          stream = await navigator.mediaDevices.getUserMedia({ video, audio: false });
+        } catch (e) {
+          lastErr = e;
+          if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) break;
+        }
+      }
+
+      if (stale()) {
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        return;
+      }
+
+      if (!stream) {
+        const en = lastErr && lastErr.name;
+        if (en === 'NotAllowedError' || en === 'SecurityError') {
+          say('Không mở được camera: chưa có quyền Camera. Tải lại trang, bấm Cho phép (và mở qua HTTPS).', true);
+        } else if (en === 'NotReadableError' || en === 'AbortError') {
+          say(`Không mở được ${wantName}: camera đang bận hoặc lỗi phần cứng. Bấm lại nút này để thử lại.`, true);
+        } else {
+          say(`Không mở được ${wantName}${en ? ' (' + en + ')' : ''}. Bấm lại nút này để thử lại.`, true);
+        }
+        renderCameraButtons(null);
+        return;
+      }
+
+      currentStream = stream;
+      videoEl.srcObject = stream;
+      try { await videoEl.play(); } catch (e) {}
+      if (stale()) return;
+
+      const list = await readCameraList();
+      if (stale()) return;
+      if (list.length) camList = list;
+
+      const track = stream.getVideoTracks()[0];
+      const trackLabel = track ? (track.label || '') : '';
+      const settings = (track && track.getSettings) ? track.getSettings() : {};
+      const activeId = settings.deviceId || wantId || null;
+      renderCameraButtons(activeId);
+
+      const infoEl = document.getElementById('cameraList');
+      if (infoEl) infoEl.textContent = camList.length ? `Máy báo có ${camList.length} camera (đọc khi camera đang chạy).` : '';
+
+      if (wantId && settings.deviceId && settings.deviceId !== wantId) {
+        say(`⚠️ Bạn chọn ${wantName} nhưng máy mở: ${trackLabel || 'camera khác'}. Bấm lại nút để thử lại.`, true);
+      } else {
+        say(`Đang hiển thị: ${trackLabel || 'camera'}`);
+      }
+    }
+
+    function selectCamera(deviceId) {
+      camSelectedId = deviceId || null;
+      openSelectedCamera();
+    }
+
+    // --- 4. Test Micro ---
+    async function startMic() {
+      stopHardwareStreams();
+      try {
+        currentStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          },
+          video: false
+        });
+        micAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (micAudioCtx.state === 'suspended') {
+          await micAudioCtx.resume();
+        }
+        const source = micAudioCtx.createMediaStreamSource(currentStream);
+        const analyser = micAudioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+
+        micProcessorNode = micAudioCtx.createScriptProcessor(4096, 1, 1);
+        const silentGain = micAudioCtx.createGain();
+        silentGain.gain.value = 0;
+
+        micProcessorNode.onaudioprocess = (e) => {
+          if (!isMicRecording) return;
+          const input = e.inputBuffer.getChannelData(0);
+          const copy = new Float32Array(input.length);
+          copy.set(input);
+          micRecordedChunks.push(copy);
+          micRecordedSamples += copy.length;
+        };
+
+        source.connect(micProcessorNode);
+        micProcessorNode.connect(silentGain);
+        silentGain.connect(micAudioCtx.destination);
+
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        const bar = document.getElementById('micBar');
+        const txt = document.getElementById('micLevelText');
+
+        function updateMic() {
+          analyser.getByteFrequencyData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+          const avg = sum / dataArray.length;
+          const percent = Math.min(100, Math.round((avg / 128) * 100));
+          bar.style.width = percent + '%';
+          txt.textContent = percent + '%';
+          micAnimId = requestAnimationFrame(updateMic);
+        }
+        updateMic();
+      } catch (err) {
+        document.getElementById('micStatus').textContent = 'Lỗi: Vui lòng cho phép Safari truy cập Micro.';
+      }
+    }
+
+    function encodeRecordedWav(chunks, totalSamples, sampleRate) {
+      const bytesPerSample = 2;
+      const dataSize = totalSamples * bytesPerSample;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * bytesPerSample, true);
+      view.setUint16(32, bytesPerSample, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let c = 0; c < chunks.length; c++) {
+        const chunk = chunks[c];
+        for (let i = 0; i < chunk.length; i++) {
+          const clamped = Math.max(-1, Math.min(1, chunk[i] * 1.35));
+          view.setInt16(offset, Math.round(clamped * 32767), true);
+          offset += 2;
+        }
+      }
+
+      return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+    }
+
+    async function startMicRecord10s() {
+      if (!micAudioCtx || !currentStream) {
+        await startMic();
+        if (!micAudioCtx) return;
+      }
+      if (micAudioCtx.state === 'suspended') {
+        await micAudioCtx.resume();
+      }
+      if (isMicRecording) return;
+
+      stopMicPlayback();
+      if (micPlaybackUrl) {
+        try { URL.revokeObjectURL(micPlaybackUrl); } catch (e) {}
+        micPlaybackUrl = null;
+      }
+
+      micRecordedChunks = [];
+      micRecordedSamples = 0;
+      isMicRecording = true;
+
+      const btnRec = document.getElementById('btnRecord10s');
+      const btnPlay = document.getElementById('btnPlayRecord');
+      const statusEl = document.getElementById('micStatus');
+
+      btnRec.classList.add('recording');
+      btnRec.disabled = true;
+      btnPlay.disabled = true;
+
+      let remain = 10.0;
+      btnRec.textContent = `🔴 Đang ghi (${remain.toFixed(1)}s)`;
+      statusEl.textContent = 'Đang thu âm 10 giây... Hãy nói thử hoặc gõ nhẹ vào micro.';
+
+      micRecordTimer = setInterval(() => {
+        remain = Math.max(0, remain - 0.1);
+        btnRec.textContent = `🔴 Đang ghi (${remain.toFixed(1)}s)`;
+        if (remain <= 0.01) {
+          clearInterval(micRecordTimer);
+          micRecordTimer = null;
+          finishMicRecord10s();
+        }
+      }, 100);
+    }
+
+    function finishMicRecord10s() {
+      isMicRecording = false;
+      const btnRec = document.getElementById('btnRecord10s');
+      const btnPlay = document.getElementById('btnPlayRecord');
+      const statusEl = document.getElementById('micStatus');
+
+      btnRec.classList.remove('recording');
+      btnRec.disabled = false;
+      btnRec.textContent = '🎙️ Ghi lại 10 giây';
+
+      if (micRecordedSamples > 0 && micAudioCtx) {
+        micPlaybackUrl = encodeRecordedWav(micRecordedChunks, micRecordedSamples, micAudioCtx.sampleRate);
+        btnPlay.disabled = false;
+        statusEl.textContent = 'Đã ghi xong 10 giây! Bấm "Phát lại" để kiểm tra tiếng thu có bị rè hay nghẹt không.';
+      } else {
+        statusEl.textContent = 'Không thu được dữ liệu âm thanh. Hãy thử bấm Ghi âm lại.';
+      }
+    }
+
+    function playMicRecording() {
+      if (!micPlaybackUrl) return;
+      if (micPlaybackAudio && !micPlaybackAudio.paused) {
+        stopMicPlayback();
+        return;
+      }
+      stopMicPlayback();
+
+      const btnPlay = document.getElementById('btnPlayRecord');
+      const statusEl = document.getElementById('micStatus');
+
+      micPlaybackAudio = new Audio(micPlaybackUrl);
+      micPlaybackAudio.playsInline = true;
+      btnPlay.classList.add('playing');
+      btnPlay.textContent = '⏹️ Đang phát...';
+      statusEl.textContent = 'Đang phát lại đoạn ghi âm 10 giây qua loa iPhone...';
+
+      micPlaybackAudio.onended = () => {
+        stopMicPlayback();
+        statusEl.textContent = 'Phát xong! Bấm "Phát lại" nếu muốn nghe thêm hoặc chọn ĐẠT / LỖI.';
+      };
+
+      micPlaybackAudio.play().catch((err) => {
+        stopMicPlayback();
+        statusEl.textContent = 'Không phát được âm thanh: ' + (err.message || err);
+      });
+    }
+
+    // --- 5. Loa ---
+    let activeAudioEl = null;
+    let activeBlobUrl = null;
+
+    function buildStereoWavUrl(freq, targetSpeaker) {
+      const sampleRate = 44100;
+      const durationSec = 1.4;
+      const numSamples = Math.floor(sampleRate * durationSec);
+      const numChannels = 2;
+      const bytesPerSample = 2;
+      const dataSize = numSamples * numChannels * bytesPerSample;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      function writeStr(offset, str) {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      }
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numChannels * bytesPerSample, true);
+      view.setUint16(32, numChannels * bytesPerSample, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      const amp = freq >= 3000 ? 0.45 : 0.85;
+      let offset = 44;
+
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const inBeep1 = (t >= 0.02 && t <= 0.26);
+        const inBeep2 = (t >= 0.40 && t <= 0.64);
+        const inBeep = inBeep1 || inBeep2;
+        const beepStart = inBeep1 ? 0.02 : 0.40;
+        const beepEnd = inBeep1 ? 0.26 : 0.64;
+        const rampSec = 0.008;
+        const edge = Math.min((t - beepStart) / rampSec, (beepEnd - t) / rampSec);
+        const envelope = inBeep ? Math.max(0, Math.min(1, edge)) : 0;
+
+        const wave = Math.sin(2 * Math.PI * freq * t) * amp * envelope;
+        const pcmVal = Math.max(-32767, Math.min(32767, Math.round(wave * 32767)));
+
+        const leftSample = (targetSpeaker === 'top' || targetSpeaker === 'both') ? pcmVal : 0;
+        const rightSample = (targetSpeaker === 'bottom' || targetSpeaker === 'both') ? pcmVal : 0;
+
+        view.setInt16(offset, leftSample, true);
+        view.setInt16(offset + 2, rightSample, true);
+        offset += 4;
+      }
+
+      const blob = new Blob([buffer], { type: 'audio/wav' });
+      return URL.createObjectURL(blob);
+    }
+
+    function playWavStereo(freq, targetSpeaker, btnEl) {
+      stopTone();
+      document.querySelectorAll('.spk-btn').forEach(b => b.classList.remove('playing'));
+      if (btnEl) btnEl.classList.add('playing');
+
+      activeBlobUrl = buildStereoWavUrl(freq, targetSpeaker);
+      activeAudioEl = new Audio(activeBlobUrl);
+      activeAudioEl.loop = true;
+      activeAudioEl.playsInline = true;
+      const status = document.getElementById('speakerStatus');
+      if (status) status.textContent = 'Đang phát tín hiệu. Nếu nghe cả hai loa, có thể iPhone/Safari đang trộn hoặc định tuyến hai kênh.';
+      activeAudioEl.play().catch((err) => {
+        if (status) status.textContent = `Không phát được âm thanh: ${err.message || err}. Hãy chạm lại nút hoặc kiểm tra cài đặt âm thanh.`;
+        stopTone();
+      });
+    }
+
+    function buildLongToneUrl(freq = 165, durationSec = 60) {
+      const sampleRate = 44100;
+      const numSamples = Math.floor(sampleRate * durationSec);
+      const numChannels = 2;
+      const bytesPerSample = 2;
+      const dataSize = numSamples * numChannels * bytesPerSample;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numChannels * bytesPerSample, true);
+      view.setUint16(32, numChannels * bytesPerSample, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+      let offset = 44;
+      const fadeSec = 0.08;
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const fade = Math.min(1, t / fadeSec, (durationSec - t) / fadeSec);
+        const sample = Math.round(Math.sin(2 * Math.PI * freq * t) * 0.9 * Math.max(0, fade) * 32767);
+        view.setInt16(offset, sample, true);
+        view.setInt16(offset + 2, sample, true);
+        offset += 4;
+      }
+      return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+    }
+
+    function playLongSpeakerTone(btnEl) {
+      stopTone();
+      document.querySelectorAll('.spk-btn').forEach(b => b.classList.remove('playing'));
+      if (btnEl) btnEl.classList.add('playing');
+      activeBlobUrl = buildLongToneUrl();
+      const audio = new Audio(activeBlobUrl);
+      activeAudioEl = audio;
+      audio.playsInline = true;
+      const status = document.getElementById('speakerStatus');
+      if (status) status.textContent = 'Đang phát âm trầm 1 phút. Hãy chỉnh âm lượng bằng nút iPhone; trang web không thể tự tăng âm lượng hệ thống.';
+      audio.onended = () => {
+        if (activeAudioEl === audio) stopTone();
+      };
+      audio.play().catch((err) => {
+        if (status) status.textContent = `Không phát được âm thanh: ${err.message || err}. Hãy chạm lại nút hoặc kiểm tra cài đặt âm thanh.`;
+        if (activeAudioEl === audio) stopTone();
+      });
+    }
+
+    function stopTone() {
+      document.querySelectorAll('.spk-btn').forEach(b => b.classList.remove('playing'));
+      if (activeAudioEl) {
+        try {
+          activeAudioEl.pause();
+          activeAudioEl.src = '';
+        } catch (e) {}
+        activeAudioEl = null;
+      }
+      if (activeBlobUrl) {
+        try { URL.revokeObjectURL(activeBlobUrl); } catch (e) {}
+        activeBlobUrl = null;
+      }
+    }
+
+    // --- 6. Cảm biến xoay ---
+    function handleOrientation(e) {
+      const alpha = e.alpha ? Math.round(e.alpha) : 0;
+      const beta = e.beta ? Math.round(e.beta) : 0;
+      const gamma = e.gamma ? Math.round(e.gamma) : 0;
+
+      document.getElementById('valAlpha').textContent = `${alpha}°`;
+      document.getElementById('valBeta').textContent = `${beta}°`;
+      document.getElementById('valGamma').textContent = `${gamma}°`;
+
+      const maxOffset = 68;
+      const x = Math.max(-maxOffset, Math.min(maxOffset, gamma * 1.5));
+      const y = Math.max(-maxOffset, Math.min(maxOffset, beta * 1.5));
+      document.getElementById('gyroBubble').style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    async function startGyroTest() {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          const state = await DeviceOrientationEvent.requestPermission();
+          if (state !== 'granted') {
+            alert('Bạn cần chọn "Cho phép" để test cảm biến xoay trên iPhone.');
+            return;
+          }
+        } catch (err) {
+          alert('Lỗi xin quyền cảm biến: ' + err.message);
+          return;
+        }
+      }
+      window.addEventListener('deviceorientation', handleOrientation);
+      document.getElementById('btnGyroPerm').textContent = 'Đang đọc cảm biến 3 trục...';
+    }
+  </script>
+</body>
+</html>
