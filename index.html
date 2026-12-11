@@ -187,7 +187,6 @@
       justify-content: space-between;
       min-height: 110px;
       box-shadow: var(--shadow);
-      transition: transform 0.12s ease, border-color 0.2s ease;
     }
 
     .test-card.full-span {
@@ -209,11 +208,6 @@
       flex: 1;
     }
 
-    .test-card:active {
-      transform: scale(0.98);
-      opacity: 0.9;
-    }
-
     .test-card.passed {
       border-color: var(--success);
       border-width: 1.5px;
@@ -232,7 +226,7 @@
     }
 
     .icon-box {
-      width: 44px;
+      width: 52px;
       height: 34px;
       border-radius: 10px;
       background: var(--primary-soft);
@@ -324,7 +318,6 @@
       gap: 6px;
     }
 
-    .btn:active { opacity: 0.85; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: var(--primary-text); width: 100%; }
     .btn-success { background: var(--success); color: #ffffff; flex: 1; }
@@ -336,7 +329,7 @@
     .btn-play-rec.playing { background: var(--primary); color: var(--primary-text); }
     .btn-row { display: flex; gap: 10px; margin-top: 14px; }
 
-    /* Tùy chỉnh kích thước ô cảm ứng Samsung tự do */
+    /* Tùy chỉnh kích thước ô cảm ứng tự do */
     .size-picker {
       background: var(--surface-sub);
       border: 1px solid var(--border);
@@ -390,96 +383,7 @@
       color: var(--primary);
     }
 
-    /* About Device Section */
-    .about-card {
-      background: var(--surface-sub);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .about-section-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--primary);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin-bottom: 8px;
-    }
-
-    .spec-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-      gap: 8px;
-    }
-
-    .spec-row:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .spec-lbl {
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .spec-val {
-      font-weight: 700;
-      text-align: right;
-      -webkit-user-select: text;
-      user-select: text;
-    }
-
-    .chip-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .chip-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .chip-btn.active {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    .field-lbl {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    .ocr-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--card);
-      border: 1px dashed var(--primary);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-    }
-
-    /* 8. CPU & GPU Benchmark / Stress Test */
+    /* 7. CPU & GPU Benchmark / Stress Test */
     .cpu-score-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -618,10 +522,6 @@
       user-select: text;
     }
 
-    .input-field.in-card {
-      background: var(--card);
-    }
-
     .report-preview {
       width: 100%;
       height: 235px;
@@ -665,7 +565,7 @@
       pointer-events: none;
     }
 
-    /* 2. Touch Canvas 2 Lớp Kiểu Samsung */
+    /* 2. Touch Canvas 2 Lớp */
     #touchOverlay {
       display: none;
       position: fixed;
@@ -841,14 +741,14 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .speaker-sub-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .speaker-warning {
@@ -893,6 +793,28 @@
 
     .spk-btn.playing span.sub {
       color: var(--primary);
+    }
+
+    /* Đồng bộ hiệu ứng nhấn chạm (:active) cho toàn bộ các nút trong app */
+    .theme-btn,
+    .test-card,
+    .btn,
+    .size-opt,
+    .hud-btn,
+    .cam-mode-btn,
+    .spk-btn {
+      transition: transform 0.1s ease, opacity 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-btn:active,
+    .test-card:active,
+    .btn:active:not(:disabled),
+    .size-opt:active,
+    .hud-btn:active,
+    .cam-mode-btn:active,
+    .spk-btn:active {
+      transform: scale(0.97);
+      opacity: 0.82;
     }
 
     /* 6. Gyroscope Level */
@@ -977,7 +899,7 @@
     body.allow-rotate #rotateOverlay { display: none; }
   </style>
 </head>
-<body>
+<body ontouchstart="">
   <div id="safeAreaProbe" aria-hidden="true"></div>
   <div class="container" id="mainContainer">
     <header>
@@ -1010,14 +932,14 @@
             <span class="status-dot" id="badge-touch">Chưa test</span>
           </div>
           <div>
-            <div class="card-title">Cảm ứng kiểu Samsung</div>
+            <div class="card-title">Cảm ứng</div>
             <div class="card-desc">Ô viền quanh & 2 đường chéo X</div>
           </div>
         </button>
 
         <button type="button" class="test-card" id="card-camera" onclick="openTest('camera')">
           <div class="card-top">
-            <div class="icon-box">Cam</div>
+            <div class="icon-box">Camera</div>
             <span class="status-dot" id="badge-camera">Chưa test</span>
           </div>
           <div>
@@ -1059,17 +981,6 @@
           </div>
         </button>
 
-        <button type="button" class="test-card full-span" id="card-about" onclick="openTest('about')">
-          <div class="card-top">
-            <div class="icon-box">About</div>
-          </div>
-          <div class="card-body">
-            <div class="card-title">Thông tin máy (About)</div>
-            <div class="card-desc" id="aboutCardDesc">Bấm để đọc cấu hình máy, quét IMEI / Serial & chọn màu</div>
-          </div>
-          <span class="status-dot" id="badge-about">Chưa đọc</span>
-        </button>
-
         <button type="button" class="test-card full-span" id="card-cpu" onclick="openTest('cpu')">
           <div class="card-top">
             <div class="icon-box">SoC</div>
@@ -1107,15 +1018,15 @@
     <!-- 2. Panel Cảm ứng -->
     <div class="panel" id="panel-touch">
       <div class="panel-header">
-        <div class="panel-title">2. Test Cảm ứng Kiểu Samsung</div>
+        <div class="panel-title">2. Cảm ứng</div>
         <button type="button" class="btn btn-ghost" onclick="closeAllTests()">Đóng</button>
       </div>
-      <p class="note">Khung ô vuông bao quanh 4 viền và 2 đường chéo chữ X bằng các thanh chữ nhật xếp chồng liên tiếp chuẩn Samsung *#0*#, tự động dời xuống dưới tai thỏ / Dynamic Island.</p>
+      <p class="note">Khung ô vuông bao quanh 4 viền và 2 đường chéo chữ X bằng các thanh chữ nhật xếp chồng liên tiếp, tự động dời xuống dưới tai thỏ / Dynamic Island.</p>
 
       <div class="size-picker">
         <div class="size-picker-label">
           <span>Kích thước ô (tùy chỉnh):</span>
-          <strong id="cellSizeLabel">30px (Chuẩn Samsung)</strong>
+          <strong id="cellSizeLabel">30px (Tiêu chuẩn)</strong>
         </div>
         <input type="range" class="size-slider" id="cellSizeSlider" min="16" max="50" step="2" value="30" oninput="onSlideCellSize(this.value)" />
         <div class="size-options">
@@ -1126,7 +1037,7 @@
       </div>
 
       <div class="btn-row">
-        <button type="button" class="btn btn-primary" onclick="startTouchTest()">Mở lưới cảm ứng Samsung</button>
+        <button type="button" class="btn btn-primary" onclick="startTouchTest()">Mở lưới cảm ứng</button>
       </div>
       <div class="btn-row">
         <button type="button" class="btn btn-danger" onclick="setStatus('touch', false)">LỖI ✕</button>
@@ -1191,17 +1102,6 @@
         <button type="button" class="btn btn-ghost" onclick="closeAllTests()">Đóng</button>
       </div>
 
-      <div class="speaker-main-pair">
-        <button type="button" class="spk-btn" onclick="playWavStereo(750, 'top', this)">
-          🔊 Chỉ Loa Trên
-          <span class="sub">Loa thoại (Kênh Trái)</span>
-        </button>
-        <button type="button" class="spk-btn" onclick="playWavStereo(750, 'bottom', this)">
-          🔊 Chỉ Loa Dưới
-          <span class="sub">Loa đáy (Kênh Phải)</span>
-        </button>
-      </div>
-
       <div class="speaker-sub-grid">
         <button type="button" class="spk-btn" onclick="playLongSpeakerTone(this)">
           🔊 Vệ sinh loa
@@ -1221,9 +1121,17 @@
         </button>
       </div>
 
-      <p class="note">
-        <strong>Lưu ý:</strong> Bài test gửi tín hiệu riêng vào kênh trái hoặc phải. iPhone/Safari có thể định tuyến hoặc trộn âm thanh, nên việc chọn một kênh không đảm bảo chỉ một loa vật lý phát. Nếu nghe cả hai bên, hãy kiểm tra Mono Audio và thiết bị âm thanh đang kết nối.
-      </p>
+      <div class="speaker-main-pair">
+        <button type="button" class="spk-btn" onclick="playWavStereo(750, 'top', this)">
+          🔊 Loa Trái
+          <span class="sub">Chỉ áp dụng cho tai nghe</span>
+        </button>
+        <button type="button" class="spk-btn" onclick="playWavStereo(750, 'bottom', this)">
+          🔊 Loa Phải
+          <span class="sub">Chỉ áp dụng cho tai nghe</span>
+        </button>
+      </div>
+
       <p class="note">Vệ sinh khe loa: dùng cọ lông mềm, chải nhẹ.</p>
       <p class="note speaker-warning"><strong>Âm lượng:</strong> Tăng bằng nút iPhone trước khi phát. Trang web không thể tự tăng âm lượng hệ thống; bấm “Tắt tiếng” để dừng ngay.</p>
       <p class="note" id="speakerStatus" aria-live="polite"></p>
@@ -1266,90 +1174,10 @@
       </div>
     </div>
 
-    <!-- 7. Panel About (Thông tin máy) -->
-    <div class="panel" id="panel-about">
-      <div class="panel-header">
-        <div class="panel-title">7. Thông tin máy (About)</div>
-        <button type="button" class="btn btn-ghost" onclick="closeAllTests()">Đóng</button>
-      </div>
-
-      <div class="about-card">
-        <div class="about-section-title">Thông số tự động đọc từ trình duyệt</div>
-        <div class="spec-row">
-          <span class="spec-lbl">Dòng máy gợi ý</span>
-          <span class="spec-val" id="specModelGuess" style="color:var(--primary);">Đang đọc...</span>
-        </div>
-        <div class="spec-row">
-          <span class="spec-lbl">Hệ điều hành</span>
-          <span class="spec-val" id="specOS">-</span>
-        </div>
-        <div class="spec-row">
-          <span class="spec-lbl">Độ phân giải (điểm ảnh)</span>
-          <span class="spec-val" id="specScreen">-</span>
-        </div>
-        <div class="spec-row">
-          <span class="spec-lbl">Tần số quét đo được</span>
-          <span class="spec-val" id="specHz">Đang đo...</span>
-        </div>
-        <div class="spec-row">
-          <span class="spec-lbl">Chip đồ họa / CPU</span>
-          <span class="spec-val" id="specHardware">-</span>
-        </div>
-      </div>
-
-      <div class="about-card">
-        <div class="about-section-title">Quét ảnh *#06# hoặc Cài đặt → Giới thiệu</div>
-        <div class="ocr-box">
-          <div style="font-size:12px; line-height:1.35;">
-            <strong>Tự bóc tách IMEI & Serial</strong>
-            <div style="color:var(--muted); font-size:11px;">Chọn ảnh chụp màn hình Giới thiệu / *#06#</div>
-          </div>
-          <label class="btn btn-primary" style="width:auto; padding:9px 12px; font-size:12px;">
-            📷 Chọn ảnh
-            <input type="file" id="aboutOcrInput" accept="image/*" style="display:none;" onchange="handleAboutOcrImage(this)" />
-          </label>
-        </div>
-        <p class="note" id="aboutOcrStatus" style="margin-top:0; margin-bottom:8px;">iOS chặn web đọc trực tiếp IMEI/Serial; bạn có thể quét từ ảnh chụp màn hình hoặc nhập tay bên dưới.</p>
-
-        <label class="field-lbl" for="aboutModelInput">Tên máy chính xác (chạm gợi ý để chọn nhanh)</label>
-        <div class="chip-group" id="modelGuessChips"></div>
-        <input type="text" class="input-field in-card" id="aboutModelInput" placeholder="VD: iPhone 13 Pro Max" oninput="syncAboutData()" />
-
-        <label class="field-lbl">Dung lượng bộ nhớ</label>
-        <div class="chip-group" id="storageChips">
-          <button type="button" class="chip-btn" onclick="pickAboutChip('storage', '64GB', this)">64GB</button>
-          <button type="button" class="chip-btn" onclick="pickAboutChip('storage', '128GB', this)">128GB</button>
-          <button type="button" class="chip-btn" onclick="pickAboutChip('storage', '256GB', this)">256GB</button>
-          <button type="button" class="chip-btn" onclick="pickAboutChip('storage', '512GB', this)">512GB</button>
-          <button type="button" class="chip-btn" onclick="pickAboutChip('storage', '1TB', this)">1TB</button>
-        </div>
-
-        <label class="field-lbl">Màu sắc vỏ máy</label>
-        <div class="chip-group" id="colorChips">
-          <button type="button" class="chip-btn" onclick="pickAboutChip('color', 'Đen / Graphite', this)">Đen</button>
-          <button type="button" class="chip-btn" onclick="pickAboutChip('color', 'Trắng / Bạc', this)">Trắng / Bạc</button>
-          <button type="button" class="chip-btn" onclick="pickAboutChip('color', 'Vàng Gold', this)">Vàng</button>
-          <button type="button" class="chip-btn" onclick="pickAboutChip('color', 'Xanh', this)">Xanh</button>
-          <button type="button" class="chip-btn" onclick="pickAboutChip('color', 'Tím', this)">Tím</button>
-          <button type="button" class="chip-btn" onclick="pickAboutChip('color', 'Titan Tự Nhiên', this)">Titan</button>
-        </div>
-
-        <label class="field-lbl" for="aboutImeiInput">IMEI (15 số)</label>
-        <input type="text" inputmode="numeric" class="input-field in-card" id="aboutImeiInput" placeholder="Nhập hoặc quét IMEI..." oninput="syncAboutData()" />
-
-        <label class="field-lbl" for="aboutSerialInput">Số sê-ri (Serial Number)</label>
-        <input type="text" class="input-field in-card" id="aboutSerialInput" style="margin-bottom:0;" placeholder="Nhập hoặc quét Serial..." oninput="syncAboutData()" />
-      </div>
-
-      <div class="btn-row">
-        <button type="button" class="btn btn-primary" onclick="saveAndCloseAbout()">Lưu thông tin vào phiếu ✓</button>
-      </div>
-    </div>
-
-    <!-- 8. Panel Test CPU / GPU & Ép tải -->
+    <!-- 7. Panel Test CPU / GPU & Ép tải -->
     <div class="panel" id="panel-cpu">
       <div class="panel-header">
-        <div class="panel-title">8. Test CPU / GPU & Ép tải</div>
+        <div class="panel-title">7. Test CPU / GPU & Ép tải</div>
         <button type="button" class="btn btn-ghost" onclick="closeAllTests()">Đóng</button>
       </div>
 
@@ -1432,7 +1260,7 @@
     <div id="colorHint">Đỏ (1/6) - Chạm để đổi màu</div>
   </div>
 
-  <!-- Overlay Fullscreen Cảm ứng Kiểu Samsung -->
+  <!-- Overlay Fullscreen Cảm ứng -->
   <div id="touchOverlay">
     <canvas id="gridCanvas" class="touch-layer"></canvas>
     <canvas id="lineCanvas" class="touch-layer"></canvas>
@@ -1505,7 +1333,7 @@
 
     const testLabels = {
       screen: 'Màn hình & Điểm chết',
-      touch: 'Cảm ứng kiểu Samsung',
+      touch: 'Cảm ứng',
       camera: 'Camera Trước / Sau',
       mic: 'Micro thu âm',
       speaker: 'Loa trên & Loa dưới',
@@ -1513,269 +1341,7 @@
       cpu: 'Hiệu năng CPU / GPU & Ép tải'
     };
 
-    // --- Dữ liệu About (chỉ đọc & hiển thị khi mở mục About) ---
-    const aboutState = {
-      loaded: false,
-      os: '',
-      screenInfo: '',
-      hz: '',
-      hardware: '',
-      model: '',
-      storage: '',
-      color: '',
-      imei: '',
-      serial: ''
-    };
-    let aboutHzRafId = null;
-
-    function detectIphoneModelsByScreen(w, h, dpr) {
-      const minSide = Math.min(w, h);
-      const maxSide = Math.max(w, h);
-      const key = `${minSide}x${maxSide}@${dpr}`;
-      const map = {
-        '320x568@2': ['iPhone SE (1st)', 'iPhone 5s'],
-        '375x667@2': ['iPhone SE (2020/2022)', 'iPhone 8', 'iPhone 7', 'iPhone 6s'],
-        '414x736@3': ['iPhone 8 Plus', 'iPhone 7 Plus', 'iPhone 6s Plus'],
-        '375x812@3': ['iPhone 13 mini', 'iPhone 12 mini', 'iPhone 11 Pro', 'iPhone XS', 'iPhone X'],
-        '414x896@2': ['iPhone 11', 'iPhone XR'],
-        '414x896@3': ['iPhone 11 Pro Max', 'iPhone XS Max'],
-        '390x844@3': ['iPhone 14', 'iPhone 13', 'iPhone 13 Pro', 'iPhone 12', 'iPhone 12 Pro'],
-        '428x926@3': ['iPhone 14 Plus', 'iPhone 13 Pro Max', 'iPhone 12 Pro Max'],
-        '393x852@3': ['iPhone 16', 'iPhone 15', 'iPhone 15 Pro', 'iPhone 14 Pro'],
-        '430x932@3': ['iPhone 16 Plus', 'iPhone 15 Plus', 'iPhone 15 Pro Max', 'iPhone 14 Pro Max'],
-        '402x874@3': ['iPhone 16 Pro'],
-        '440x956@3': ['iPhone 16 Pro Max']
-      };
-      return map[key] || [];
-    }
-
-    function getWebGLGpuInfo() {
-      try {
-        const canvas = document.createElement('canvas');
-        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-        if (!gl) return '';
-        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-        if (dbg) {
-          return gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '';
-        }
-        return gl.getParameter(gl.RENDERER) || '';
-      } catch (e) {
-        return '';
-      }
-    }
-
-    function measureScreenHzOnce() {
-      if (aboutHzRafId) {
-        cancelAnimationFrame(aboutHzRafId);
-        aboutHzRafId = null;
-      }
-      const hzEl = document.getElementById('specHz');
-      if (hzEl) hzEl.textContent = 'Đang đo...';
-
-      let frames = 0;
-      let startTime = 0;
-      function step(ts) {
-        if (!startTime) startTime = ts;
-        frames++;
-        const elapsed = ts - startTime;
-        if (elapsed < 600) {
-          aboutHzRafId = requestAnimationFrame(step);
-        } else {
-          aboutHzRafId = null;
-          const fps = Math.round((frames * 1000) / elapsed);
-          const label = fps >= 100 ? `${fps}Hz (ProMotion 120Hz)` : `${fps}Hz`;
-          aboutState.hz = label;
-          if (hzEl) hzEl.textContent = label;
-        }
-      }
-      aboutHzRafId = requestAnimationFrame(step);
-    }
-
-    function initAboutDeviceInfo() {
-      const ua = navigator.userAgent || '';
-      const iosMatch = ua.match(/OS (\d+[_\d]*)/i);
-      const osText = iosMatch ? `iOS ${iosMatch[1].replace(/_/g, '.')}` : (navigator.platform || 'Không xác định');
-
-      const dpr = Math.round((window.devicePixelRatio || 1) * 100) / 100;
-      const sw = window.screen.width;
-      const sh = window.screen.height;
-      const physW = Math.round(sw * dpr);
-      const physH = Math.round(sh * dpr);
-      const screenText = `${physW} × ${physH}px (${sw}×${sh} @${dpr}x)`;
-
-      const cores = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} nhân` : '';
-      const gpu = getWebGLGpuInfo();
-      const hwText = [gpu, cores].filter(Boolean).join(' · ') || 'Apple Silicon';
-
-      const guesses = detectIphoneModelsByScreen(sw, sh, Math.round(dpr));
-      const guessSummary = guesses.length ? guesses.slice(0, 3).join(' / ') : 'Thiết bị di động / Máy tính';
-
-      aboutState.loaded = true;
-      aboutState.os = osText;
-      aboutState.screenInfo = screenText;
-      aboutState.hardware = hwText;
-
-      document.getElementById('specOS').textContent = osText;
-      document.getElementById('specScreen').textContent = screenText;
-      document.getElementById('specHardware').textContent = hwText;
-      document.getElementById('specModelGuess').textContent = guessSummary;
-
-      try {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('model') && !aboutState.model) {
-          aboutState.model = params.get('model');
-          document.getElementById('aboutModelInput').value = aboutState.model;
-        }
-        if (params.get('imei') && !aboutState.imei) {
-          aboutState.imei = params.get('imei');
-          document.getElementById('aboutImeiInput').value = aboutState.imei;
-        }
-        if (params.get('serial') && !aboutState.serial) {
-          aboutState.serial = params.get('serial');
-          document.getElementById('aboutSerialInput').value = aboutState.serial;
-        }
-      } catch (e) {}
-
-      const chipWrap = document.getElementById('modelGuessChips');
-      chipWrap.innerHTML = '';
-      guesses.forEach(name => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'chip-btn' + (aboutState.model === name ? ' active' : '');
-        btn.textContent = name;
-        btn.onclick = () => {
-          aboutState.model = name;
-          document.getElementById('aboutModelInput').value = name;
-          chipWrap.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          syncAboutData();
-        };
-        chipWrap.appendChild(btn);
-      });
-
-      measureScreenHzOnce();
-      syncAboutData();
-    }
-
-    function pickAboutChip(type, val, btnEl) {
-      const groupId = type === 'storage' ? 'storageChips' : 'colorChips';
-      const group = document.getElementById(groupId);
-      const isAlready = aboutState[type] === val;
-      if (group) group.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
-      if (isAlready) {
-        aboutState[type] = '';
-      } else {
-        aboutState[type] = val;
-        if (btnEl) btnEl.classList.add('active');
-      }
-      syncAboutData();
-    }
-
-    function syncAboutData() {
-      aboutState.model = document.getElementById('aboutModelInput').value.trim();
-      aboutState.imei = document.getElementById('aboutImeiInput').value.trim();
-      aboutState.serial = document.getElementById('aboutSerialInput').value.trim();
-
-      const badge = document.getElementById('badge-about');
-      const card = document.getElementById('card-about');
-      const desc = document.getElementById('aboutCardDesc');
-
-      const summaryParts = [
-        aboutState.model,
-        aboutState.storage,
-        aboutState.color,
-        aboutState.imei ? `IMEI: ${aboutState.imei.slice(-4)}` : ''
-      ].filter(Boolean);
-
-      if (summaryParts.length > 0) {
-        badge.textContent = 'Đã nhập ✓';
-        card.classList.add('passed');
-        desc.textContent = summaryParts.join(' • ');
-      } else if (aboutState.loaded) {
-        badge.textContent = 'Đã đọc';
-        card.classList.remove('passed');
-        desc.textContent = `${aboutState.os} • ${aboutState.screenInfo}`;
-      }
-
-      const reportTitleParts = [
-        aboutState.model,
-        aboutState.storage,
-        aboutState.color,
-        aboutState.imei ? `IMEI ${aboutState.imei}` : ''
-      ].filter(Boolean);
-      if (reportTitleParts.length > 0) {
-        document.getElementById('deviceModelInput').value = reportTitleParts.join(' - ');
-      }
-    }
-
-    function saveAndCloseAbout() {
-      syncAboutData();
-      closeAllTests();
-    }
-
-    function loadTesseractScript() {
-      if (window.Tesseract) return Promise.resolve(window.Tesseract);
-      return new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-        script.onload = () => resolve(window.Tesseract);
-        script.onerror = () => reject(new Error('Không tải được thư viện đọc chữ (kiểm tra mạng).'));
-        document.head.appendChild(script);
-      });
-    }
-
-    async function handleAboutOcrImage(inputEl) {
-      const file = inputEl.files && inputEl.files[0];
-      if (!file) return;
-      const statusEl = document.getElementById('aboutOcrStatus');
-      statusEl.textContent = '⏳ Đang tải bộ nhận diện chữ và quét ảnh...';
-
-      try {
-        const Tesseract = await loadTesseractScript();
-        const result = await Tesseract.recognize(file, 'eng', {
-          logger: (m) => {
-            if (m.status === 'recognizing text') {
-              statusEl.textContent = `⏳ Đang quét chữ trên ảnh: ${Math.round((m.progress || 0) * 100)}%`;
-            }
-          }
-        });
-
-        const rawText = (result && result.data && result.data.text) ? result.data.text : '';
-        const cleanLines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-
-        const digitsOnly = rawText.replace(/[\s-]/g, '');
-        const imeiMatches = digitsOnly.match(/\b\d{15}\b/g);
-        if (imeiMatches && imeiMatches.length > 0) {
-          document.getElementById('aboutImeiInput').value = imeiMatches[0];
-        }
-
-        const serialCandidates = rawText.toUpperCase().match(/\b[A-Z0-9]{10,12}\b/g) || [];
-        const validSerial = serialCandidates.find(code => /[A-Z]/.test(code) && /\d/.test(code) && !/^\d+$/.test(code));
-        if (validSerial) {
-          document.getElementById('aboutSerialInput').value = validSerial;
-        }
-
-        const iphoneLine = cleanLines.find(l => /iPhone\s*\d+/i.test(l));
-        if (iphoneLine && !document.getElementById('aboutModelInput').value.trim()) {
-          const m = iphoneLine.match(/(iPhone\s*[0-9a-zA-Z\s+]+)/i);
-          if (m) document.getElementById('aboutModelInput').value = m[1].trim();
-        }
-
-        syncAboutData();
-
-        if (imeiMatches || validSerial) {
-          statusEl.textContent = `✅ Quét xong!${imeiMatches ? ' Đã điền IMEI.' : ''}${validSerial ? ' Đã điền Serial.' : ''} Hãy kiểm tra lại cho chính xác.`;
-        } else {
-          statusEl.textContent = '⚠️ Không nhận diện rõ IMEI/Serial trên ảnh này. Bạn có thể chọn ảnh rõ hơn hoặc nhập tay.';
-        }
-      } catch (err) {
-        statusEl.textContent = '❌ Lỗi quét ảnh: ' + (err.message || err);
-      } finally {
-        inputEl.value = '';
-      }
-    }
-
-    // --- 8. Test CPU / GPU WebGL & Ép tải ---
+    // --- 7. Test CPU / GPU WebGL & Ép tải ---
     const cpuState = {
       threads: Math.max(2, Math.min(16, navigator.hardwareConcurrency || 4)),
       running: false,
@@ -1864,7 +1430,6 @@
       gl.linkProgram(prog);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
 
-      // Tạo 18.000 đỉnh 3D (6.000 tam giác) để tạo tải thực tế cho GPU
       const triCount = 6000;
       const vertsPerTri = 3;
       const totalVerts = triCount * vertsPerTri;
@@ -2126,7 +1691,6 @@
       cpuState.history = [];
       drawCpuChart();
 
-      // Khởi chạy đồng thời đồ họa 3D WebGL
       startGpuStressLoop();
 
       const btnBench = document.getElementById('btnCpuBench');
@@ -2282,10 +1846,6 @@
     function stopHardwareStreams() {
       camReqId++;
       stopAllSocTests();
-      if (aboutHzRafId) {
-        cancelAnimationFrame(aboutHzRafId);
-        aboutHzRafId = null;
-      }
       if (currentStream) {
         currentStream.getTracks().forEach(t => t.stop());
         currentStream = null;
@@ -2322,7 +1882,6 @@
 
       if (name === 'camera') { camSelectedId = null; renderCameraButtons(null); openSelectedCamera(); }
       if (name === 'mic') startMic();
-      if (name === 'about') initAboutDeviceInfo();
       if (name === 'cpu') initCpuPanel();
     }
 
@@ -2360,22 +1919,6 @@
         badge.textContent = 'Chưa test';
       });
       document.getElementById('deviceModelInput').value = '';
-
-      // Làm mới cả dữ liệu About
-      aboutState.loaded = false;
-      aboutState.model = '';
-      aboutState.storage = '';
-      aboutState.color = '';
-      aboutState.imei = '';
-      aboutState.serial = '';
-      document.getElementById('aboutModelInput').value = '';
-      document.getElementById('aboutImeiInput').value = '';
-      document.getElementById('aboutSerialInput').value = '';
-      document.querySelectorAll('#panel-about .chip-btn').forEach(b => b.classList.remove('active'));
-      const aboutCard = document.getElementById('card-about');
-      aboutCard.classList.remove('passed', 'failed');
-      document.getElementById('badge-about').textContent = 'Chưa đọc';
-      document.getElementById('aboutCardDesc').textContent = 'Bấm để đọc cấu hình máy, quét IMEI / Serial & chọn màu';
 
       // Làm mới dữ liệu CPU & GPU
       stopAllSocTests();
@@ -2420,20 +1963,6 @@
       lines.push('📋 PHIẾU KIỂM TRA CHỨC NĂNG IPHONE');
       if (deviceName) {
         lines.push(`📱 Thiết bị: ${deviceName}`);
-      } else if (aboutState.model) {
-        lines.push(`📱 Thiết bị: ${aboutState.model}`);
-      }
-      if (aboutState.storage || aboutState.color) {
-        lines.push(`🎨 Cấu hình: ${[aboutState.storage, aboutState.color].filter(Boolean).join(' - ')}`);
-      }
-      if (aboutState.imei) {
-        lines.push(`🔢 IMEI: ${aboutState.imei}`);
-      }
-      if (aboutState.serial) {
-        lines.push(`🏷️ Serial: ${aboutState.serial}`);
-      }
-      if (aboutState.os) {
-        lines.push(`⚙️ Hệ điều hành: ${aboutState.os}`);
       }
       lines.push(`🕒 Thời gian: ${nowStr}`);
       lines.push('--------------------------------');
@@ -2536,7 +2065,7 @@
       }
     }
 
-    // --- 2. Test Cảm ứng Kiểu Samsung (*#0*#) ---
+    // --- 2. Test Cảm ứng ---
     const gridCanvas = document.getElementById('gridCanvas');
     const gridCtx = gridCanvas.getContext('2d');
     const lineCanvas = document.getElementById('lineCanvas');
@@ -2568,7 +2097,7 @@
     function onSlideCellSize(val) {
       const sizePx = parseInt(val, 10) || 30;
       customCellSize = sizePx;
-      const suffix = sizePx === 30 ? ' (Chuẩn Samsung)' : '';
+      const suffix = sizePx === 30 ? ' (Tiêu chuẩn)' : '';
       document.getElementById('cellSizeLabel').textContent = `${sizePx}px${suffix}`;
       document.querySelectorAll('.size-opt').forEach(btn => btn.classList.remove('active'));
       const presetBtn = document.getElementById(`sizeOpt-${sizePx}`);
@@ -2580,7 +2109,7 @@
       onSlideCellSize(sizePx);
     }
 
-    function buildSamsungBoxes(w, h, size, topOffset = 0, bottomOffset = 0) {
+    function buildTouchBoxes(w, h, size, topOffset = 0, bottomOffset = 0) {
       const boxes = [];
       const clampedTop = Math.max(0, Math.min(topOffset, Math.max(0, h - size * 4)));
       const clampedBottom = Math.max(0, Math.min(bottomOffset, Math.max(0, h - clampedTop - size * 4)));
@@ -2665,7 +2194,7 @@
     }
 
     function resetTouchGrid() {
-      targetBoxes = buildSamsungBoxes(screenW, screenH, customCellSize, safeTopInset, safeBottomInset);
+      targetBoxes = buildTouchBoxes(screenW, screenH, customCellSize, safeTopInset, safeBottomInset);
       currentFingers = 0;
       for (let key in activeTouches) {
         delete activeTouches[key];
@@ -3266,7 +2795,7 @@
       activeAudioEl.loop = true;
       activeAudioEl.playsInline = true;
       const status = document.getElementById('speakerStatus');
-      if (status) status.textContent = 'Đang phát tín hiệu. Nếu nghe cả hai loa, có thể iPhone/Safari đang trộn hoặc định tuyến hai kênh.';
+      if (status) status.textContent = 'Đang phát tín hiệu âm thanh.';
       activeAudioEl.play().catch((err) => {
         if (status) status.textContent = `Không phát được âm thanh: ${err.message || err}. Hãy chạm lại nút hoặc kiểm tra cài đặt âm thanh.`;
         stopTone();
