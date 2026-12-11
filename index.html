@@ -252,6 +252,7 @@
       background: var(--surface-sub);
       border: 1px solid var(--border);
       color: var(--muted);
+      white-space: nowrap;
     }
 
     .test-card.passed .status-dot {
@@ -478,6 +479,105 @@
       margin-bottom: 10px;
     }
 
+    /* 8. CPU & GPU Benchmark / Stress Test */
+    .cpu-score-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cpu-score-box {
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .cpu-score-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .cpu-score-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 3px;
+    }
+
+    .cpu-score-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .gpu-stage {
+      position: relative;
+      width: 100%;
+      height: 132px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #090d16;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    #gpuWebglCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .gpu-hud-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f8fafc;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    .gpu-pill {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .cpu-chart-box {
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .cpu-chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    #cpuChartCanvas {
+      width: 100%;
+      height: 92px;
+      display: block;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
     /* Report Modal */
     .modal-backdrop {
       display: none;
@@ -524,7 +624,7 @@
 
     .report-preview {
       width: 100%;
-      height: 225px;
+      height: 235px;
       background: var(--surface-sub);
       border: 1px solid var(--border);
       color: var(--text);
@@ -969,6 +1069,17 @@
           </div>
           <span class="status-dot" id="badge-about">Chưa đọc</span>
         </button>
+
+        <button type="button" class="test-card full-span" id="card-cpu" onclick="openTest('cpu')">
+          <div class="card-top">
+            <div class="icon-box">SoC</div>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Test CPU / GPU & Ép tải</div>
+            <div class="card-desc" id="cpuCardDesc">Đo CPU đa nhân, GPU 3D WebGL & ép tải 100% kiểm tra sập nguồn</div>
+          </div>
+          <span class="status-dot" id="badge-cpu">Chưa test</span>
+        </button>
       </div>
 
       <div class="main-footer">
@@ -1234,6 +1345,71 @@
         <button type="button" class="btn btn-primary" onclick="saveAndCloseAbout()">Lưu thông tin vào phiếu ✓</button>
       </div>
     </div>
+
+    <!-- 8. Panel Test CPU / GPU & Ép tải -->
+    <div class="panel" id="panel-cpu">
+      <div class="panel-header">
+        <div class="panel-title">8. Test CPU / GPU & Ép tải</div>
+        <button type="button" class="btn btn-ghost" onclick="closeAllTests()">Đóng</button>
+      </div>
+
+      <div class="cpu-score-grid">
+        <div class="cpu-score-box">
+          <div class="cpu-score-lbl">CPU Đơn nhân</div>
+          <div class="cpu-score-val" id="cpuSingleVal">-</div>
+          <div class="cpu-score-sub">1 luồng</div>
+        </div>
+        <div class="cpu-score-box">
+          <div class="cpu-score-lbl">CPU Đa nhân</div>
+          <div class="cpu-score-val" id="cpuMultiVal">-</div>
+          <div class="cpu-score-sub" id="cpuThreadsLbl">Toàn bộ nhân</div>
+        </div>
+        <div class="cpu-score-box">
+          <div class="cpu-score-lbl">Đồ họa GPU 3D</div>
+          <div class="cpu-score-val" id="gpuFpsVal">-</div>
+          <div class="cpu-score-sub" id="gpuRenderSub">WebGL FPS</div>
+        </div>
+        <div class="cpu-score-box">
+          <div class="cpu-score-lbl">Ổn định tải SoC</div>
+          <div class="cpu-score-val" id="cpuStabilityVal">-</div>
+          <div class="cpu-score-sub" id="cpuRatioSub">Hệ số nhân</div>
+        </div>
+      </div>
+
+      <div class="gpu-stage">
+        <canvas id="gpuWebglCanvas" width="380" height="132"></canvas>
+        <div class="gpu-hud-badge">
+          <span class="gpu-pill" id="gpuBadgeLeft">WebGL 3D: Chờ chạy</span>
+          <span class="gpu-pill" id="gpuBadgeRight">0 FPS</span>
+        </div>
+      </div>
+
+      <div class="cpu-chart-box">
+        <div class="cpu-chart-head">
+          <span style="font-weight:700;">Biểu đồ xung nhịp & độ ổn định</span>
+          <strong id="cpuTimerText" style="color:var(--primary);">Sẵn sàng</strong>
+        </div>
+        <canvas id="cpuChartCanvas" width="380" height="92"></canvas>
+        <p class="note" id="cpuStatusText" style="margin-top:8px;">
+          • <strong>Chấm điểm nhanh (5s):</strong> Đo CPU đơn/đa nhân + tốc độ khung hình GPU 3D.<br/>
+          • <strong>Ép tải CPU+GPU (30s):</strong> Đẩy toàn bộ nhân CPU & GPU 3D lên 100% cùng lúc để test sập nguồn, reset do pin sụt áp hay quá nhiệt mainboard.
+        </p>
+      </div>
+
+      <div class="btn-row" style="margin-top:0;">
+        <button type="button" class="btn btn-primary" id="btnCpuBench" style="flex:1;" onclick="startCpuRun('bench')">⚡ Chấm điểm (5s)</button>
+        <button type="button" class="btn btn-rec" id="btnCpuStress" style="flex:1;" onclick="startCpuRun('stress')">🔥 Ép tải CPU+GPU (30s)</button>
+      </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button type="button" class="btn btn-play-rec" id="btnGpuToggle" onclick="toggleGpuOnly()">🎮 Test riêng GPU 3D</button>
+        <button type="button" class="btn btn-ghost" id="btnCpuStop" style="flex:1; color:var(--danger); display:none;" onclick="stopAllSocTests()">⏹️ Dừng</button>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-danger" onclick="setStatus('cpu', false)">LỖI ✕</button>
+        <button type="button" class="btn btn-success" onclick="setStatus('cpu', true)">ĐẠT ✓</button>
+      </div>
+    </div>
   </div>
 
   <!-- Modal Xuất phiếu kiểm tra -->
@@ -1323,7 +1499,8 @@
       camera: null,
       mic: null,
       speaker: null,
-      gyro: null
+      gyro: null,
+      cpu: null
     };
 
     const testLabels = {
@@ -1332,7 +1509,8 @@
       camera: 'Camera Trước / Sau',
       mic: 'Micro thu âm',
       speaker: 'Loa trên & Loa dưới',
-      gyro: 'Cảm biến xoay (Gyro)'
+      gyro: 'Cảm biến xoay (Gyro)',
+      cpu: 'Hiệu năng CPU / GPU & Ép tải'
     };
 
     // --- Dữ liệu About (chỉ đọc & hiển thị khi mở mục About) ---
@@ -1442,7 +1620,6 @@
       document.getElementById('specHardware').textContent = hwText;
       document.getElementById('specModelGuess').textContent = guessSummary;
 
-      // Đọc tham số URL nếu mở qua Apple Shortcuts
       try {
         const params = new URLSearchParams(window.location.search);
         if (params.get('model') && !aboutState.model) {
@@ -1459,7 +1636,6 @@
         }
       } catch (e) {}
 
-      // Render chip gợi ý dòng máy
       const chipWrap = document.getElementById('modelGuessChips');
       chipWrap.innerHTML = '';
       guesses.forEach(name => {
@@ -1521,7 +1697,6 @@
         desc.textContent = `${aboutState.os} • ${aboutState.screenInfo}`;
       }
 
-      // Đồng bộ sang ô tên máy trong modal xuất phiếu
       const reportTitleParts = [
         aboutState.model,
         aboutState.storage,
@@ -1568,21 +1743,18 @@
         const rawText = (result && result.data && result.data.text) ? result.data.text : '';
         const cleanLines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
-        // Tìm IMEI (15 chữ số)
         const digitsOnly = rawText.replace(/[\s-]/g, '');
         const imeiMatches = digitsOnly.match(/\b\d{15}\b/g);
         if (imeiMatches && imeiMatches.length > 0) {
           document.getElementById('aboutImeiInput').value = imeiMatches[0];
         }
 
-        // Tìm Serial Number (chuỗi 10-12 ký tự chữ hoa + số, có cả chữ và số)
         const serialCandidates = rawText.toUpperCase().match(/\b[A-Z0-9]{10,12}\b/g) || [];
         const validSerial = serialCandidates.find(code => /[A-Z]/.test(code) && /\d/.test(code) && !/^\d+$/.test(code));
         if (validSerial) {
           document.getElementById('aboutSerialInput').value = validSerial;
         }
 
-        // Tìm tên iPhone nếu có trong ảnh Giới thiệu
         const iphoneLine = cleanLines.find(l => /iPhone\s*\d+/i.test(l));
         if (iphoneLine && !document.getElementById('aboutModelInput').value.trim()) {
           const m = iphoneLine.match(/(iPhone\s*[0-9a-zA-Z\s+]+)/i);
@@ -1601,6 +1773,459 @@
       } finally {
         inputEl.value = '';
       }
+    }
+
+    // --- 8. Test CPU / GPU WebGL & Ép tải ---
+    const cpuState = {
+      threads: Math.max(2, Math.min(16, navigator.hardwareConcurrency || 4)),
+      running: false,
+      workers: [],
+      workerUrl: null,
+      tickTimer: null,
+      history: [],
+      singleScore: 0,
+      multiScore: 0,
+      stabilityPct: null
+    };
+
+    const gpuState = {
+      running: false,
+      rafId: null,
+      gl: null,
+      program: null,
+      vertexCount: 0,
+      uAngleLoc: null,
+      uTimeLoc: null,
+      angle: 0,
+      lastFpsTime: 0,
+      frameCounter: 0,
+      currentFps: 0,
+      fpsSamples: [],
+      avgFps: 0
+    };
+
+    function initGpuEngine() {
+      if (gpuState.gl && gpuState.program) return true;
+      const canvas = document.getElementById('gpuWebglCanvas');
+      if (!canvas) return false;
+      const gl = canvas.getContext('webgl', { antialias: false, powerPreference: 'high-performance' })
+              || canvas.getContext('experimental-webgl');
+      if (!gl) {
+        document.getElementById('gpuBadgeLeft').textContent = 'WebGL không hỗ trợ';
+        return false;
+      }
+
+      const vsSrc = `
+        attribute vec3 aPos;
+        attribute vec3 aCol;
+        uniform float uAngle;
+        uniform float uTime;
+        varying vec3 vCol;
+        void main() {
+          float c = cos(uAngle + aPos.z * 2.2);
+          float s = sin(uAngle + aPos.z * 2.2);
+          vec3 p = aPos;
+          p.xy = mat2(c, -s, s, c) * p.xy;
+          float wave = sin(uTime * 3.0 + p.x * 6.0 + p.y * 6.0) * 0.08;
+          p.z += wave;
+          float zScale = 1.0 / (1.8 + p.z);
+          gl_Position = vec4(p.x * zScale * 0.65, p.y * zScale * 1.45, p.z * 0.5, 1.0);
+          gl_PointSize = max(1.5, 4.0 * zScale);
+          vCol = aCol * (0.75 + 0.35 * sin(uTime * 2.0 + aPos.z * 5.0));
+        }
+      `;
+
+      const fsSrc = `
+        precision mediump float;
+        varying vec3 vCol;
+        void main() {
+          gl_FragColor = vec4(vCol, 0.92);
+        }
+      `;
+
+      function compileShader(type, src) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          gl.deleteShader(sh);
+          return null;
+        }
+        return sh;
+      }
+
+      const vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+      const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+      if (!vs || !fs) return false;
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+
+      // Tạo 18.000 đỉnh 3D (6.000 tam giác) để tạo tải thực tế cho GPU
+      const triCount = 6000;
+      const vertsPerTri = 3;
+      const totalVerts = triCount * vertsPerTri;
+      const data = new Float32Array(totalVerts * 6);
+
+      let ptr = 0;
+      for (let t = 0; t < triCount; t++) {
+        const layer = (t / triCount) * 2 - 1;
+        const baseAngle = t * 0.37;
+        const radius = 0.25 + ((t * 17) % 100) / 110;
+        const cx = Math.cos(baseAngle) * radius;
+        const cy = Math.sin(baseAngle) * radius;
+        const size = 0.055;
+
+        const r = 0.2 + 0.8 * ((t * 13) % 100) / 100;
+        const g = 0.45 + 0.55 * ((t * 29) % 100) / 100;
+        const b = 0.75 + 0.25 * ((t * 43) % 100) / 100;
+
+        for (let v = 0; v < 3; v++) {
+          const va = baseAngle + (v * Math.PI * 2) / 3;
+          data[ptr++] = cx + Math.cos(va) * size;
+          data[ptr++] = cy + Math.sin(va) * size;
+          data[ptr++] = layer;
+          data[ptr++] = r;
+          data[ptr++] = g;
+          data[ptr++] = b;
+        }
+      }
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+
+      const stride = 6 * 4;
+      const aPos = gl.getAttribLocation(prog, 'aPos');
+      const aCol = gl.getAttribLocation(prog, 'aCol');
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, stride, 0);
+      gl.enableVertexAttribArray(aCol);
+      gl.vertexAttribPointer(aCol, 3, gl.FLOAT, false, stride, 3 * 4);
+
+      gl.useProgram(prog);
+      gl.enable(gl.DEPTH_TEST);
+
+      gpuState.gl = gl;
+      gpuState.program = prog;
+      gpuState.vertexCount = totalVerts;
+      gpuState.uAngleLoc = gl.getUniformLocation(prog, 'uAngle');
+      gpuState.uTimeLoc = gl.getUniformLocation(prog, 'uTime');
+      return true;
+    }
+
+    function startGpuStressLoop() {
+      if (gpuState.running) return;
+      if (!initGpuEngine()) return;
+
+      gpuState.running = true;
+      gpuState.lastFpsTime = performance.now();
+      gpuState.frameCounter = 0;
+      gpuState.fpsSamples = [];
+
+      const btnGpu = document.getElementById('btnGpuToggle');
+      if (btnGpu) {
+        btnGpu.classList.add('playing');
+        btnGpu.textContent = '⏹️ Dừng GPU 3D';
+      }
+      document.getElementById('gpuBadgeLeft').textContent = 'WebGL 3D: 6.000 tam giác';
+
+      function renderLoop(now) {
+        if (!gpuState.running) return;
+        const gl = gpuState.gl;
+        gpuState.angle += 0.025;
+        gpuState.frameCounter++;
+
+        gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+        gl.clearColor(0.04, 0.06, 0.11, 1.0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        gl.uniform1f(gpuState.uAngleLoc, gpuState.angle);
+        gl.uniform1f(gpuState.uTimeLoc, now * 0.001);
+        gl.drawArrays(gl.TRIANGLES, 0, gpuState.vertexCount);
+
+        const dt = now - gpuState.lastFpsTime;
+        if (dt >= 500) {
+          const fps = Math.round((gpuState.frameCounter * 1000) / dt);
+          gpuState.currentFps = fps;
+          gpuState.fpsSamples.push(fps);
+          const sum = gpuState.fpsSamples.reduce((a, b) => a + b, 0);
+          gpuState.avgFps = Math.round(sum / gpuState.fpsSamples.length);
+
+          document.getElementById('gpuBadgeRight').textContent = `${fps} FPS`;
+          document.getElementById('gpuFpsVal').textContent = `${gpuState.avgFps} FPS`;
+          document.getElementById('gpuRenderSub').textContent = `Hiện tại: ${fps} FPS`;
+
+          gpuState.frameCounter = 0;
+          gpuState.lastFpsTime = now;
+        }
+
+        gpuState.rafId = requestAnimationFrame(renderLoop);
+      }
+
+      gpuState.rafId = requestAnimationFrame(renderLoop);
+    }
+
+    function stopGpuStressLoop() {
+      gpuState.running = false;
+      if (gpuState.rafId) {
+        cancelAnimationFrame(gpuState.rafId);
+        gpuState.rafId = null;
+      }
+      const btnGpu = document.getElementById('btnGpuToggle');
+      if (btnGpu) {
+        btnGpu.classList.remove('playing');
+        btnGpu.textContent = '🎮 Test riêng GPU 3D';
+      }
+      const badgeLeft = document.getElementById('gpuBadgeLeft');
+      if (badgeLeft && gpuState.avgFps > 0) {
+        badgeLeft.textContent = `WebGL 3D: TB ${gpuState.avgFps} FPS`;
+      } else if (badgeLeft) {
+        badgeLeft.textContent = 'WebGL 3D: Chờ chạy';
+      }
+    }
+
+    function toggleGpuOnly() {
+      if (gpuState.running) {
+        stopGpuStressLoop();
+      } else {
+        startGpuStressLoop();
+      }
+    }
+
+    function createCpuWorkerBlobUrl() {
+      if (cpuState.workerUrl) return cpuState.workerUrl;
+      const code = `
+        let active = false;
+        function burnSlice(durationMs) {
+          const end = performance.now() + durationMs;
+          let ops = 0;
+          let acc = 1.0001;
+          while (performance.now() < end) {
+            for (let i = 1; i <= 4000; i++) {
+              acc = Math.sin(acc + i) * Math.cos(i * 0.5) + Math.sqrt(i + 17);
+              if (acc > 10000) acc = 1.0001;
+            }
+            ops += 4;
+          }
+          return ops;
+        }
+        self.onmessage = function(e) {
+          if (e.data === 'start') {
+            active = true;
+            function loop() {
+              if (!active) return;
+              const ops = burnSlice(160);
+              self.postMessage({ ops: ops });
+              setTimeout(loop, 0);
+            }
+            loop();
+          } else if (e.data === 'stop') {
+            active = false;
+          }
+        };
+      `;
+      cpuState.workerUrl = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+      return cpuState.workerUrl;
+    }
+
+    function initCpuPanel() {
+      const threads = cpuState.threads;
+      document.getElementById('cpuThreadsLbl').textContent = `${threads} nhân logic`;
+      drawCpuChart();
+    }
+
+    function stopCpuWorkers() {
+      cpuState.running = false;
+      if (cpuState.tickTimer) {
+        clearInterval(cpuState.tickTimer);
+        cpuState.tickTimer = null;
+      }
+      cpuState.workers.forEach(w => {
+        try {
+          w.postMessage('stop');
+          w.terminate();
+        } catch (e) {}
+      });
+      cpuState.workers = [];
+
+      const btnBench = document.getElementById('btnCpuBench');
+      const btnStress = document.getElementById('btnCpuStress');
+      const btnStop = document.getElementById('btnCpuStop');
+      if (btnBench) btnBench.disabled = false;
+      if (btnStress) btnStress.disabled = false;
+      if (btnStop) btnStop.style.display = 'none';
+    }
+
+    function stopAllSocTests() {
+      stopCpuWorkers();
+      stopGpuStressLoop();
+    }
+
+    function drawCpuChart() {
+      const canvas = document.getElementById('cpuChartCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const data = cpuState.history;
+      if (!data.length) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 12px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Bấm "Chấm điểm" hoặc "Ép tải CPU+GPU" để vẽ biểu đồ', w / 2, h / 2 + 4);
+        return;
+      }
+
+      const maxVal = Math.max(...data, 1);
+      const padX = 10;
+      const padY = 12;
+      const plotW = w - padX * 2;
+      const plotH = h - padY * 2;
+      const slotW = plotW / Math.max(data.length, 10);
+      const barW = Math.max(4, slotW * 0.68);
+
+      data.forEach((val, idx) => {
+        const ratio = val / maxVal;
+        const barH = Math.max(4, ratio * plotH);
+        const x = padX + idx * slotW;
+        const y = h - padY - barH;
+
+        if (ratio >= 0.8) {
+          ctx.fillStyle = '#16a34a';
+        } else if (ratio >= 0.65) {
+          ctx.fillStyle = '#f59e0b';
+        } else {
+          ctx.fillStyle = '#dc2626';
+        }
+        ctx.fillRect(x, y, barW, barH);
+      });
+    }
+
+    function updateSocCardSummary() {
+      const descEl = document.getElementById('cpuCardDesc');
+      const summaryParts = [
+        cpuState.singleScore ? `Đơn: ${cpuState.singleScore}` : '',
+        cpuState.multiScore ? `Đa: ${cpuState.multiScore}` : '',
+        gpuState.avgFps ? `GPU: ${gpuState.avgFps} FPS` : '',
+        cpuState.stabilityPct !== null ? `Ổn định: ${cpuState.stabilityPct}%` : ''
+      ].filter(Boolean);
+      if (descEl && summaryParts.length) {
+        descEl.textContent = summaryParts.join(' • ');
+      }
+    }
+
+    function startCpuRun(mode) {
+      stopAllSocTests();
+      cpuState.running = true;
+      cpuState.history = [];
+      drawCpuChart();
+
+      // Khởi chạy đồng thời đồ họa 3D WebGL
+      startGpuStressLoop();
+
+      const btnBench = document.getElementById('btnCpuBench');
+      const btnStress = document.getElementById('btnCpuStress');
+      const btnStop = document.getElementById('btnCpuStop');
+      const timerText = document.getElementById('cpuTimerText');
+      const statusText = document.getElementById('cpuStatusText');
+
+      btnBench.disabled = true;
+      btnStress.disabled = true;
+      btnStop.style.display = 'inline-flex';
+
+      const url = createCpuWorkerBlobUrl();
+      const totalSec = mode === 'bench' ? 5 : 30;
+      const singlePhaseSec = mode === 'bench' ? 2 : 0;
+
+      let elapsedSec = 0;
+      let secOps = 0;
+      let singleOpsSum = 0;
+      let multiOpsSum = 0;
+      let multiSecCount = 0;
+
+      function spawnWorkers(count) {
+        cpuState.workers.forEach(w => { try { w.terminate(); } catch (e) {} });
+        cpuState.workers = [];
+        for (let i = 0; i < count; i++) {
+          const w = new Worker(url);
+          w.onmessage = (e) => {
+            if (e.data && e.data.ops) secOps += e.data.ops;
+          };
+          w.postMessage('start');
+          cpuState.workers.push(w);
+        }
+      }
+
+      if (singlePhaseSec > 0) {
+        spawnWorkers(1);
+        timerText.textContent = `Đơn nhân (0/${totalSec}s)`;
+        statusText.textContent = '⏳ Đang đo CPU Đơn nhân (1 luồng) + GPU 3D WebGL...';
+      } else {
+        spawnWorkers(cpuState.threads);
+        timerText.textContent = `Ép tải SoC (0/${totalSec}s)`;
+        statusText.textContent = `🔥 Đang ép tải 100% toàn bộ ${cpuState.threads} nhân CPU + GPU 3D trong 30 giây...`;
+      }
+
+      cpuState.tickTimer = setInterval(() => {
+        if (!cpuState.running) return;
+        elapsedSec++;
+
+        if (singlePhaseSec > 0 && elapsedSec <= singlePhaseSec) {
+          singleOpsSum += secOps;
+          const curSingle = Math.round(singleOpsSum / elapsedSec);
+          cpuState.singleScore = curSingle;
+          document.getElementById('cpuSingleVal').textContent = curSingle.toLocaleString();
+
+          if (elapsedSec === singlePhaseSec) {
+            spawnWorkers(cpuState.threads);
+            statusText.textContent = `⚡ Đang đo CPU Đa nhân (${cpuState.threads} luồng) + GPU 3D...`;
+          }
+        } else {
+          multiSecCount++;
+          multiOpsSum += secOps;
+          cpuState.history.push(secOps);
+          drawCpuChart();
+
+          const avgMulti = Math.round(multiOpsSum / multiSecCount);
+          cpuState.multiScore = avgMulti;
+          document.getElementById('cpuMultiVal').textContent = avgMulti.toLocaleString();
+
+          if (cpuState.singleScore > 0) {
+            const ratio = (avgMulti / cpuState.singleScore).toFixed(1);
+            document.getElementById('cpuRatioSub').textContent = `Gấp ${ratio}x đơn nhân`;
+          }
+
+          if (cpuState.history.length >= 2) {
+            const peak = Math.max(...cpuState.history);
+            const tailSlice = cpuState.history.slice(-Math.min(3, cpuState.history.length));
+            const tailAvg = tailSlice.reduce((a, b) => a + b, 0) / tailSlice.length;
+            const stab = Math.min(100, Math.round((tailAvg / Math.max(peak, 1)) * 100));
+            cpuState.stabilityPct = stab;
+            document.getElementById('cpuStabilityVal').textContent = `${stab}%`;
+          }
+        }
+
+        secOps = 0;
+        timerText.textContent = `${elapsedSec}/${totalSec}s`;
+
+        if (elapsedSec >= totalSec) {
+          stopAllSocTests();
+          timerText.textContent = 'Hoàn tất ✓';
+          updateSocCardSummary();
+
+          if (cpuState.stabilityPct !== null && cpuState.stabilityPct < 75) {
+            statusText.textContent = `⚠️ Hoàn tất! Độ ổn định đạt ${cpuState.stabilityPct}% (máy có hiện tượng nóng hoặc hạ xung khi tải nặng).`;
+          } else {
+            statusText.textContent = `✅ Hoàn tất! CPU + GPU ổn định (${cpuState.stabilityPct ?? 100}% · ${gpuState.avgFps} FPS), không sập nguồn hay treo máy.`;
+          }
+        }
+      }, 1000);
     }
 
     let currentStream = null;
@@ -1656,6 +2281,7 @@
 
     function stopHardwareStreams() {
       camReqId++;
+      stopAllSocTests();
       if (aboutHzRafId) {
         cancelAnimationFrame(aboutHzRafId);
         aboutHzRafId = null;
@@ -1697,6 +2323,7 @@
       if (name === 'camera') { camSelectedId = null; renderCameraButtons(null); openSelectedCamera(); }
       if (name === 'mic') startMic();
       if (name === 'about') initAboutDeviceInfo();
+      if (name === 'cpu') initCpuPanel();
     }
 
     function closeAllTests() {
@@ -1749,6 +2376,27 @@
       aboutCard.classList.remove('passed', 'failed');
       document.getElementById('badge-about').textContent = 'Chưa đọc';
       document.getElementById('aboutCardDesc').textContent = 'Bấm để đọc cấu hình máy, quét IMEI / Serial & chọn màu';
+
+      // Làm mới dữ liệu CPU & GPU
+      stopAllSocTests();
+      cpuState.history = [];
+      cpuState.singleScore = 0;
+      cpuState.multiScore = 0;
+      cpuState.stabilityPct = null;
+      gpuState.avgFps = 0;
+      gpuState.currentFps = 0;
+      gpuState.fpsSamples = [];
+      document.getElementById('cpuSingleVal').textContent = '-';
+      document.getElementById('cpuMultiVal').textContent = '-';
+      document.getElementById('gpuFpsVal').textContent = '-';
+      document.getElementById('gpuRenderSub').textContent = 'WebGL FPS';
+      document.getElementById('gpuBadgeLeft').textContent = 'WebGL 3D: Chờ chạy';
+      document.getElementById('gpuBadgeRight').textContent = '0 FPS';
+      document.getElementById('cpuStabilityVal').textContent = '-';
+      document.getElementById('cpuRatioSub').textContent = 'Hệ số nhân';
+      document.getElementById('cpuTimerText').textContent = 'Sẵn sàng';
+      document.getElementById('cpuCardDesc').textContent = 'Đo CPU đa nhân, GPU 3D WebGL & ép tải 100% kiểm tra sập nguồn';
+      drawCpuChart();
     }
 
     function formatDateTime(date) {
@@ -1767,6 +2415,7 @@
       let passCount = 0;
       let failCount = 0;
       const lines = [];
+      const totalItems = Object.keys(testResults).length;
 
       lines.push('📋 PHIẾU KIỂM TRA CHỨC NĂNG IPHONE');
       if (deviceName) {
@@ -1799,11 +2448,21 @@
           statusStr = '❌ LỖI';
           failCount++;
         }
-        lines.push(`${index + 1}. ${testLabels[key]}: ${statusStr}`);
+        let extra = '';
+        if (key === 'cpu' && (cpuState.singleScore || cpuState.multiScore || gpuState.avgFps)) {
+          const pts = [
+            cpuState.singleScore ? `Đơn ${cpuState.singleScore}` : '',
+            cpuState.multiScore ? `Đa ${cpuState.multiScore}` : '',
+            gpuState.avgFps ? `GPU ${gpuState.avgFps} FPS` : '',
+            cpuState.stabilityPct !== null ? `Ổn định ${cpuState.stabilityPct}%` : ''
+          ].filter(Boolean).join(', ');
+          if (pts) extra = ` (${pts})`;
+        }
+        lines.push(`${index + 1}. ${testLabels[key]}: ${statusStr}${extra}`);
       });
 
       lines.push('--------------------------------');
-      lines.push(`Tổng kết: ${passCount}/6 Đạt | ${failCount} Lỗi`);
+      lines.push(`Tổng kết: ${passCount}/${totalItems} Đạt | ${failCount} Lỗi`);
 
       document.getElementById('reportTextarea').value = lines.join('\n');
     }
