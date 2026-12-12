@@ -1794,6 +1794,8 @@
 
     let currentStream = null;
     let micAudioCtx = null;
+    let micAnalyser = null;
+    let micAnalyserData = null;
     let micAnimId = null;
     let micProcessorNode = null;
     let isMicRecording = false;
@@ -1802,6 +1804,33 @@
     let micRecordTimer = null;
     let micPlaybackAudio = null;
     let micPlaybackUrl = null;
+
+    function stopMicLevelMonitor() {
+      if (micAnimId !== null) {
+        cancelAnimationFrame(micAnimId);
+        micAnimId = null;
+      }
+      const bar = document.getElementById('micBar');
+      const txt = document.getElementById('micLevelText');
+      if (bar) bar.style.width = '0%';
+      if (txt) txt.textContent = '0%';
+    }
+
+    function updateMicLevel() {
+      if (!isMicRecording || !micAnalyser) {
+        stopMicLevelMonitor();
+        return;
+      }
+      micAnalyser.getByteFrequencyData(micAnalyserData);
+      let sum = 0;
+      for (let i = 0; i < micAnalyserData.length; i++) sum += micAnalyserData[i];
+      const percent = Math.min(100, Math.round((sum / micAnalyserData.length / 128) * 100));
+      const bar = document.getElementById('micBar');
+      const txt = document.getElementById('micLevelText');
+      if (bar) bar.style.width = percent + '%';
+      if (txt) txt.textContent = percent + '%';
+      micAnimId = requestAnimationFrame(updateMicLevel);
+    }
 
     function stopMicPlayback() {
       if (micPlaybackAudio) {
@@ -1856,6 +1885,7 @@
         cancelAnimationFrame(micAnimId);
         micAnimId = null;
       }
+      stopMicLevelMonitor();
       cleanupMicRecording();
       if (micProcessorNode) {
         try { micProcessorNode.disconnect(); } catch (e) {}
@@ -1865,6 +1895,8 @@
         try { micAudioCtx.close(); } catch (e) {}
         micAudioCtx = null;
       }
+      micAnalyser = null;
+      micAnalyserData = null;
       stopTone();
       window.removeEventListener('deviceorientation', handleOrientation);
       const btnGyro = document.getElementById('btnGyroPerm');
@@ -2554,9 +2586,10 @@
           await micAudioCtx.resume();
         }
         const source = micAudioCtx.createMediaStreamSource(currentStream);
-        const analyser = micAudioCtx.createAnalyser();
-        analyser.fftSize = 256;
-        source.connect(analyser);
+        micAnalyser = micAudioCtx.createAnalyser();
+        micAnalyser.fftSize = 256;
+        micAnalyserData = new Uint8Array(micAnalyser.frequencyBinCount);
+        source.connect(micAnalyser);
 
         micProcessorNode = micAudioCtx.createScriptProcessor(4096, 1, 1);
         const silentGain = micAudioCtx.createGain();
@@ -2575,21 +2608,7 @@
         micProcessorNode.connect(silentGain);
         silentGain.connect(micAudioCtx.destination);
 
-        const dataArray = new Uint8Array(analyser.frequencyBinCount);
-        const bar = document.getElementById('micBar');
-        const txt = document.getElementById('micLevelText');
-
-        function updateMic() {
-          analyser.getByteFrequencyData(dataArray);
-          let sum = 0;
-          for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
-          const avg = sum / dataArray.length;
-          const percent = Math.min(100, Math.round((avg / 128) * 100));
-          bar.style.width = percent + '%';
-          txt.textContent = percent + '%';
-          micAnimId = requestAnimationFrame(updateMic);
-        }
-        updateMic();
+        stopMicLevelMonitor();
       } catch (err) {
         document.getElementById('micStatus').textContent = 'Lỗi: Vui lòng cho phép Safari truy cập Micro.';
       }
@@ -2651,6 +2670,7 @@
       micRecordedChunks = [];
       micRecordedSamples = 0;
       isMicRecording = true;
+      updateMicLevel();
 
       const btnRec = document.getElementById('btnRecord10s');
       const btnPlay = document.getElementById('btnPlayRecord');
@@ -2677,6 +2697,7 @@
 
     function finishMicRecord10s() {
       isMicRecording = false;
+      stopMicLevelMonitor();
       const btnRec = document.getElementById('btnRecord10s');
       const btnPlay = document.getElementById('btnPlayRecord');
       const statusEl = document.getElementById('micStatus');
