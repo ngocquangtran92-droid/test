@@ -918,7 +918,8 @@
     </header>
 
     <div class="pwa-banner" id="pwaBanner">
-      💡 Mở toàn màn hình: Trong Safari, bấm <strong>Chia sẻ → Thêm vào Màn hình chính</strong>, bật <strong>Mở dưới dạng ứng dụng web (Open as Web App)</strong>, rồi bấm Thêm. Nếu icon cũ vẫn mở trong Safari, hãy xóa icon đó và thêm lại theo cách này.
+      💡 Thêm iP Diag vào Màn hình chính: Trong Safari hoặc Chrome, bấm <strong>Chia sẻ → Thêm vào Màn hình chính → Thêm</strong>. Sau đó mở iP Diag từ icon trên Màn hình chính. Nếu icon cũ không mở như ứng dụng, hãy xóa icon đó rồi thêm lại.<br>
+      📱 Android: Mở trang bằng Chrome → ⋮ → Cài đặt và tạo lối tắt → Cài đặt. Ứng dụng sẽ hiển thị trên Màn hình chính.
     </div>
 
     <div id="homeSection">
@@ -1325,7 +1326,7 @@
     } catch (e) {}
 
     const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-    if (!isStandalone && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    if (!isStandalone && /iPhone|iPad|iPod|Android/.test(navigator.userAgent)) {
       document.getElementById('pwaBanner').style.display = 'block';
     }
 
@@ -1930,7 +1931,7 @@
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       document.body.classList.remove('allow-rotate');
       document.getElementById('homeSection').style.display = 'block';
-      if (!isStandalone && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+      if (!isStandalone && /iPhone|iPad|iPod|Android/.test(navigator.userAgent)) {
         document.getElementById('pwaBanner').style.display = 'block';
       }
     }
