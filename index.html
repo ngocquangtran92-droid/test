@@ -1050,7 +1050,7 @@
       </div>
 
       <div class="main-footer">
-        <button type="button" class="btn btn-ghost" onclick="resetAllStatus()">Làm mới</button>
+        <button type="button" class="btn btn-ghost" onclick="window.location.reload()">Tải lại trang</button>
         <button type="button" class="btn btn-primary" style="flex:1;" onclick="openReportModal()">Xuất phiếu kiểm tra</button>
       </div>
 
@@ -2010,38 +2010,6 @@
         badge.textContent = 'LỖI ✕';
       }
       closeAllTests();
-    }
-
-    function resetAllStatus() {
-      Object.keys(testResults).forEach(key => {
-        testResults[key] = null;
-        const card = document.getElementById(`card-${key}`);
-        const badge = document.getElementById(`badge-${key}`);
-        card.classList.remove('passed', 'failed');
-        badge.textContent = 'Chưa test';
-      });
-      document.getElementById('deviceModelInput').value = '';
-
-      // Làm mới dữ liệu CPU & GPU
-      stopAllSocTests();
-      cpuState.history = [];
-      cpuState.singleScore = 0;
-      cpuState.multiScore = 0;
-      cpuState.stabilityPct = null;
-      gpuState.avgFps = 0;
-      gpuState.currentFps = 0;
-      gpuState.fpsSamples = [];
-      document.getElementById('cpuSingleVal').textContent = '-';
-      document.getElementById('cpuMultiVal').textContent = '-';
-      document.getElementById('gpuFpsVal').textContent = '-';
-      document.getElementById('gpuRenderSub').textContent = 'WebGL FPS';
-      document.getElementById('gpuBadgeLeft').textContent = 'WebGL 3D: Chờ chạy';
-      document.getElementById('gpuBadgeRight').textContent = '0 FPS';
-      document.getElementById('cpuStabilityVal').textContent = '-';
-      document.getElementById('cpuRatioSub').textContent = 'Hệ số nhân';
-      document.getElementById('cpuTimerText').textContent = 'Sẵn sàng';
-      document.getElementById('cpuCardDesc').textContent = 'Đo CPU đa nhân, GPU 3D WebGL & ép tải 100% kiểm tra sập nguồn';
-      drawCpuChart();
     }
 
     function formatDateTime(date) {
