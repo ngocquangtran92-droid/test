@@ -556,6 +556,8 @@
     }
 
     #colorHint {
+      position: absolute;
+      top: calc(env(safe-area-inset-top, 0px) + 16px);
       background: rgba(0, 0, 0, 0.65);
       color: #fff;
       padding: 10px 18px;
@@ -563,6 +565,12 @@
       font-size: 13px;
       font-weight: 600;
       pointer-events: none;
+      opacity: 1;
+      transition: opacity 250ms ease;
+    }
+
+    #colorHint.color-hint-hidden {
+      opacity: 0;
     }
 
     /* 2. Touch Canvas 2 Lớp */
@@ -2064,6 +2072,7 @@
       { hex: '#404040', label: 'Xám tối (6/6) - Soi ám màn / lưu ảnh' }
     ];
     let colorIdx = 0;
+    let colorHintTimer = null;
 
     function lockFullViewport(enable) {
       document.documentElement.classList.toggle('lock-scroll', enable);
@@ -2084,11 +2093,21 @@
       const hint = document.getElementById('colorHint');
       overlay.style.background = testColors[colorIdx].hex;
       hint.textContent = testColors[colorIdx].label;
+      hint.classList.remove('color-hint-hidden');
+      if (colorHintTimer) clearTimeout(colorHintTimer);
+      colorHintTimer = setTimeout(() => {
+        hint.classList.add('color-hint-hidden');
+        colorHintTimer = null;
+      }, 1400);
     }
 
     function nextColor() {
       colorIdx++;
       if (colorIdx >= testColors.length) {
+        if (colorHintTimer) {
+          clearTimeout(colorHintTimer);
+          colorHintTimer = null;
+        }
         document.getElementById('colorOverlay').style.display = 'none';
         lockFullViewport(false);
         document.getElementById('mainContainer').style.display = 'block';
