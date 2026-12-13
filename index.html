@@ -278,6 +278,53 @@
       gap: 10px;
     }
 
+    .author-info {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .author-info-title {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .author-info a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .momo-donate {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .momo-icon {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 11px;
+      background: #a50064;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -0.5px;
+    }
+
     /* Panel chi tiết từng bài test */
     .panel {
       display: none;
@@ -1005,6 +1052,17 @@
       <div class="main-footer">
         <button type="button" class="btn btn-ghost" onclick="resetAllStatus()">Làm mới</button>
         <button type="button" class="btn btn-primary" style="flex:1;" onclick="openReportModal()">Xuất phiếu kiểm tra</button>
+      </div>
+
+      <div class="author-info">
+        <div class="author-info-title">Thông tin tác giả</div>
+        <div>Tác giả: Trần Ngọc Quang</div>
+        <div>Email liên hệ: <a href="mailto:ngocquangtran92@gmail.com">ngocquangtran92@gmail.com</a></div>
+        <div class="momo-donate">
+          <span class="momo-icon" aria-hidden="true"><span>mo</span><span>mo</span></span>
+          <span>Ủng hộ qua MoMo: 0779737392</span>
+        </div>
+        <div>Đóng góp của bạn sẽ giúp tác giả phát triển các phiên bản tiếp theo.</div>
       </div>
     </div>
 
