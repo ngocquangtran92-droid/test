@@ -280,20 +280,51 @@
 
     .author-info {
       margin-top: 14px;
-      padding: 12px 14px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
       color: var(--muted);
       font-size: 12px;
       line-height: 1.5;
+      overflow: hidden;
     }
 
-    .author-info-title {
+    .author-info summary {
+      list-style: none;
+      padding: 12px 14px;
       color: var(--text);
       font-size: 13px;
       font-weight: 700;
-      margin-bottom: 3px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: transform 0.1s ease, opacity 0.1s ease;
+    }
+
+    .author-info summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .author-info summary::after {
+      content: '▾';
+      font-size: 13px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+
+    .author-info[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .author-info summary:active {
+      transform: scale(0.98);
+      opacity: 0.82;
+    }
+
+    .author-info-body {
+      padding: 10px 14px 12px;
+      border-top: 1px solid var(--border);
     }
 
     .author-info a {
@@ -304,8 +335,10 @@
     .momo-donate {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
       margin-top: 8px;
+      margin-bottom: 4px;
     }
 
     .momo-icon {
@@ -323,6 +356,23 @@
       font-weight: 800;
       line-height: 0.9;
       letter-spacing: -0.25px;
+    }
+
+    .copy-momo-btn {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid rgba(2, 132, 199, 0.25);
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .copy-momo-btn.copied {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: rgba(22, 163, 74, 0.3);
     }
 
     /* Panel chi tiết từng bài test */
@@ -743,6 +793,21 @@
       word-break: break-word;
     }
 
+    .cam-mode-btn.tested:not(.active) {
+      border-color: var(--success);
+    }
+
+    .cam-mode-btn .cam-checked-tag {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
     .cam-mode-btn.active {
       border-color: var(--primary);
       background: var(--primary-soft);
@@ -857,7 +922,8 @@
     .size-opt,
     .hud-btn,
     .cam-mode-btn,
-    .spk-btn {
+    .spk-btn,
+    .copy-momo-btn {
       transition: transform 0.1s ease, opacity 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
@@ -867,7 +933,8 @@
     .size-opt:active,
     .hud-btn:active,
     .cam-mode-btn:active,
-    .spk-btn:active {
+    .spk-btn:active,
+    .copy-momo-btn:active {
       transform: scale(0.97);
       opacity: 0.82;
     }
@@ -1054,17 +1121,20 @@
         <button type="button" class="btn btn-primary" style="flex:1;" onclick="openReportModal()">Xuất phiếu kiểm tra</button>
       </div>
 
-      <div class="author-info">
-        <div class="author-info-title">Thông tin tác giả</div>
-        <div>Tác giả: Trần Ngọc Quang</div>
-        <div>Email liên hệ: <a href="mailto:ngocquangtran92@gmail.com">ngocquangtran92@gmail.com</a></div>
-        <div class="momo-donate">
-          <span>Ủng hộ qua MoMo</span>
-          <span class="momo-icon" aria-hidden="true"><span>mo</span><span>mo</span></span>
-          <span>: 0779737392</span>
+      <details class="author-info">
+        <summary>Thông tin tác giả</summary>
+        <div class="author-info-body">
+          <div>Tác giả: Trần Ngọc Quang</div>
+          <div>Email liên hệ: <a href="mailto:ngocquangtran92@gmail.com">ngocquangtran92@gmail.com</a></div>
+          <div class="momo-donate">
+            <span>Ủng hộ qua MoMo</span>
+            <span class="momo-icon" aria-hidden="true"><span>mo</span><span>mo</span></span>
+            <strong style="color:var(--text);">0779737392</strong>
+            <button type="button" class="copy-momo-btn" id="copyMomoBtn" onclick="copyMomoNumber()">Copy số</button>
+          </div>
+          <div>Đóng góp của bạn sẽ giúp tác giả phát triển các phiên bản tiếp theo.</div>
         </div>
-        <div>Đóng góp của bạn sẽ giúp tác giả phát triển các phiên bản tiếp theo.</div>
-      </div>
+      </details>
     </div>
 
     <!-- 1. Panel Màn hình -->
@@ -1386,6 +1456,31 @@
       const foundIdx = themes.findIndex(t => t.id === savedTheme);
       if (foundIdx >= 0) applyTheme(foundIdx);
     } catch (e) {}
+
+    async function copyMomoNumber() {
+      const momoNum = '0779737392';
+      const btn = document.getElementById('copyMomoBtn');
+      try {
+        await navigator.clipboard.writeText(momoNum);
+      } catch (err) {
+        const tmp = document.createElement('textarea');
+        tmp.value = momoNum;
+        tmp.style.position = 'fixed';
+        tmp.style.opacity = '0';
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+      }
+      if (btn) {
+        btn.classList.add('copied');
+        btn.textContent = 'Đã copy ✓';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.textContent = 'Copy số';
+        }, 2000);
+      }
+    }
 
     const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
     if (!isStandalone && /iPhone|iPad|iPod|Android/.test(navigator.userAgent)) {
@@ -1983,7 +2078,12 @@
       if (targetPanel) targetPanel.classList.add('active');
       document.body.classList.toggle('allow-rotate', name === 'gyro');
 
-      if (name === 'camera') { camSelectedId = null; renderCameraButtons(null); openSelectedCamera(); }
+      if (name === 'camera') {
+        camSelectedId = null;
+        camTestedIds.clear();
+        renderCameraButtons(null);
+        openSelectedCamera();
+      }
       if (name === 'mic') startMic();
       if (name === 'cpu') initCpuPanel();
     }
@@ -2426,11 +2526,12 @@
     let camSelectedId = null;
     let camReqId = 0;
     let camList = [];
+    const camTestedIds = new Set();
 
     const CAM_RE = {
       desk: /desk|mặt bàn/i,
       front: /front|user|selfie|truedepth|facetime|trước/i,
-      ultra: /ultra|siêu rộng|góc rộng|0[.,]5\s?x/i,
+      ultra: /ultra|siêu rộng|0[.,]5\s?x/i,
       tele: /tele|viễn|\b[235]\s?x\b/i,
       virtual: /dual|triple|kép/i
     };
@@ -2440,7 +2541,7 @@
       ultra:   { icon: '🔍', name: 'Cam Siêu Rộng', order: 1 },
       tele:    { icon: '🔭', name: 'Cam Tele', order: 2 },
       front:   { icon: '🤳', name: 'Cam Trước', order: 3 },
-      virtual: { icon: '🔀', name: 'Cam Ghép (Dual/Triple)', order: 4 },
+      virtual: { icon: '🔀', name: 'Cam Ghép (Dự phòng)', order: 4 },
       desk:    { icon: '🖥️', name: 'Desk View', order: 5 },
       unknown: { icon: '📷', name: 'Camera', order: 6 }
     };
@@ -2462,7 +2563,7 @@
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
         const all = await navigator.mediaDevices.enumerateDevices();
-        return all.filter(d => d.kind === 'videoinput' && !['virtual', 'desk'].includes(classifyCam(d.label)));
+        return all.filter(d => d.kind === 'videoinput' && classifyCam(d.label) !== 'desk');
       } catch (e) {
         return [];
       }
@@ -2513,9 +2614,12 @@
 
       items.forEach(({ d, i, kind }) => {
         const info = CAM_KIND_INFO[kind];
+        const isTested = !!(d.deviceId && camTestedIds.has(d.deviceId));
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'cam-mode-btn' + (d.deviceId && d.deviceId === activeId ? ' active' : '');
+        btn.className = 'cam-mode-btn'
+          + (d.deviceId && d.deviceId === activeId ? ' active' : '')
+          + (isTested ? ' tested' : '');
         btn.dataset.id = d.deviceId;
 
         const title = document.createElement('span');
@@ -2526,6 +2630,14 @@
 
         btn.appendChild(title);
         btn.appendChild(sub);
+
+        if (isTested) {
+          const tag = document.createElement('span');
+          tag.className = 'cam-checked-tag';
+          tag.textContent = '✓ Đã mở';
+          btn.appendChild(tag);
+        }
+
         btn.onclick = () => selectCamera(d.deviceId);
         bar.appendChild(btn);
       });
@@ -2602,10 +2714,18 @@
       const trackLabel = track ? (track.label || '') : '';
       const settings = (track && track.getSettings) ? track.getSettings() : {};
       const activeId = settings.deviceId || wantId || null;
+
+      if (activeId) {
+        camTestedIds.add(activeId);
+      }
       renderCameraButtons(activeId);
 
       const infoEl = document.getElementById('cameraList');
-      if (infoEl) infoEl.textContent = camList.length ? `Máy báo có ${camList.length} camera (đọc khi camera đang chạy).` : '';
+      if (infoEl) {
+        infoEl.textContent = camList.length
+          ? `Đã test ${camTestedIds.size}/${camList.length} camera trên thiết bị.`
+          : '';
+      }
 
       if (wantId && settings.deviceId && settings.deviceId !== wantId) {
         say(`⚠️ Bạn chọn ${wantName} nhưng máy mở: ${trackLabel || 'camera khác'}. Bấm lại nút để thử lại.`, true);
