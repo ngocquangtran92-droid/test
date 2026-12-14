@@ -3110,6 +3110,11 @@
       window.addEventListener('deviceorientation', handleOrientation);
       document.getElementById('btnGyroPerm').textContent = 'Đang đọc cảm biến 3 trục...';
     }
+	if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
   </script>
 </body>
 </html>
