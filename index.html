@@ -1261,13 +1261,13 @@
       </div>
 
       <div class="speaker-main-pair">
-        <button type="button" class="spk-btn" onclick="playWavStereo(750, 'top', this)">
+        <button type="button" class="spk-btn" onclick="playWavStereo(750, 'left', this)">
           🔊 Loa Trái
-          <span class="sub">Chỉ áp dụng cho tai nghe</span>
+          <span class="sub">Kênh Left (L)</span>
         </button>
-        <button type="button" class="spk-btn" onclick="playWavStereo(750, 'bottom', this)">
+        <button type="button" class="spk-btn" onclick="playWavStereo(750, 'right', this)">
           🔊 Loa Phải
-          <span class="sub">Chỉ áp dụng cho tai nghe</span>
+          <span class="sub">Kênh Right (R)</span>
         </button>
       </div>
 
@@ -2964,8 +2964,8 @@
         const wave = Math.sin(2 * Math.PI * freq * t) * amp * envelope;
         const pcmVal = Math.max(-32767, Math.min(32767, Math.round(wave * 32767)));
 
-        const leftSample = (targetSpeaker === 'top' || targetSpeaker === 'both') ? pcmVal : 0;
-        const rightSample = (targetSpeaker === 'bottom' || targetSpeaker === 'both') ? pcmVal : 0;
+        const leftSample = (targetSpeaker === 'right' || targetSpeaker === 'both') ? pcmVal : 0;
+        const rightSample = (targetSpeaker === 'left' || targetSpeaker === 'both') ? pcmVal : 0;
 
         view.setInt16(offset, leftSample, true);
         view.setInt16(offset + 2, rightSample, true);
