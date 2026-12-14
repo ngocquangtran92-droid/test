@@ -2533,7 +2533,7 @@
       front: /front|user|selfie|truedepth|facetime|trước/i,
       ultra: /ultra|siêu rộng|0[.,]5\s?x/i,
       tele: /tele|viễn|\b[235]\s?x\b/i,
-      virtual: /dual|triple|kép/i
+      virtual: /dual|triple|multi|logical|kép/i
     };
 
     const CAM_KIND_INFO = {
@@ -2541,7 +2541,7 @@
       ultra:   { icon: '🔍', name: 'Cam Siêu Rộng', order: 1 },
       tele:    { icon: '🔭', name: 'Cam Tele', order: 2 },
       front:   { icon: '🤳', name: 'Cam Trước', order: 3 },
-      virtual: { icon: '🔀', name: 'Cam Ghép (Dự phòng)', order: 4 },
+      virtual: { icon: '🔀', name: 'Cam Ghép', order: 4 },
       desk:    { icon: '🖥️', name: 'Desk View', order: 5 },
       unknown: { icon: '📷', name: 'Camera', order: 6 }
     };
@@ -2563,7 +2563,21 @@
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
         const all = await navigator.mediaDevices.enumerateDevices();
-        return all.filter(d => d.kind === 'videoinput' && classifyCam(d.label) !== 'desk');
+        const seenLabels = new Set();
+
+        return all.filter(d => {
+          if (d.kind !== 'videoinput') return false;
+          const kind = classifyCam(d.label);
+          // Ẩn camera ảo (Dual/Triple) và Desk View để không bị trùng cam 1x
+          if (kind === 'virtual' || kind === 'desk') return false;
+
+          // Chống trùng nếu cùng 1 tên ống kính bị liệt kê 2 lần
+          const normLabel = (d.label || '').trim().toLowerCase();
+          if (normLabel && seenLabels.has(normLabel)) return false;
+          if (normLabel) seenLabels.add(normLabel);
+
+          return true;
+        });
       } catch (e) {
         return [];
       }
