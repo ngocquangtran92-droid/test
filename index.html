@@ -422,6 +422,7 @@
     .btn-ghost { background: var(--ghost-bg); color: var(--text); }
     .btn-rec { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(220, 38, 38, 0.35); flex: 1; }
     .btn-rec.recording { background: var(--danger); color: #ffffff; }
+    .btn-rec.safe-passed { background: var(--success); color: #ffffff; border-color: transparent; }
     .btn-play-rec { background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(2, 132, 199, 0.35); flex: 1; }
     .btn-play-rec.playing { background: var(--primary); color: var(--primary-text); }
     .btn-row { display: flex; gap: 10px; margin-top: 14px; }
@@ -849,6 +850,61 @@
 
     .video-box.fullscreen video {
       object-fit: contain;
+    }
+
+    /* Huy hiệu đồng hồ quay test reset counter */
+    .cam-rec-timer {
+      display: none;
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 4;
+      align-items: center;
+      gap: 6px;
+      background: rgba(220, 38, 38, 0.92);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      transition: background-color 0.25s ease;
+    }
+
+    .cam-rec-timer.active {
+      display: inline-flex;
+    }
+
+    .cam-rec-timer.safe {
+      background: rgba(22, 163, 74, 0.94);
+    }
+
+    .cam-rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      animation: recPulse 1s infinite;
+    }
+
+    .cam-rec-timer.safe .cam-rec-dot {
+      animation: none;
+    }
+
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .video-box.fullscreen .cam-rec-timer {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 16px) + 12px);
+      left: 16px;
+      z-index: 10003;
     }
 
     .cam-fs-btn {
@@ -1282,9 +1338,18 @@
 
       <div class="video-box" id="camVideoBox" onclick="toggleCameraFullscreen()">
         <video id="camPreview" autoplay playsinline muted></video>
+        <div class="cam-rec-timer" id="camRecTimer">
+          <span class="cam-rec-dot"></span>
+          <span id="camRecClock">00:00</span>
+        </div>
         <button type="button" class="cam-fs-btn" onclick="event.stopPropagation(); toggleCameraFullscreen(true)">🔍 Toàn màn hình</button>
         <button type="button" class="cam-fs-close" onclick="event.stopPropagation(); toggleCameraFullscreen(false)">✕ Thu nhỏ</button>
       </div>
+
+      <div class="btn-row" style="margin-top:0; margin-bottom:10px;">
+        <button type="button" class="btn btn-rec" id="btnCamStressRec" onclick="toggleCamStressRecord()">🔴 Quay test (không lưu)</button>
+      </div>
+
       <p class="note" id="cameraStatus">Nhấn Cam Trước hoặc chọn loại Cam Sau để mở camera.</p>
       <p class="note" id="cameraList"></p>
 
@@ -2132,6 +2197,7 @@
 
     function stopHardwareStreams() {
       camReqId++;
+      stopCamStressRecord();
       toggleCameraFullscreen(false);
       stopAllSocTests();
       if (currentStream) {
@@ -2623,11 +2689,145 @@
     lineCanvas.addEventListener('touchend', handleTouchEnd, { passive: false });
     lineCanvas.addEventListener('touchcancel', handleTouchEnd, { passive: false });
 
-    // --- 3. Test Camera ---
+    // --- 3. Test Camera & Quay test Reset Counter (không lưu, vô hạn giờ) ---
     let camSelectedId = null;
     let camReqId = 0;
     let camList = [];
     const camTestedIds = new Set();
+
+    let camStressRecorder = null;
+    let camStressTimer = null;
+    let camStressFallbackInterval = null;
+    let camStressSeconds = 0;
+    let isCamStressRecording = false;
+
+    function formatClockMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateCamStressUI() {
+      const timerBadge = document.getElementById('camRecTimer');
+      const clockText = document.getElementById('camRecClock');
+      const btn = document.getElementById('btnCamStressRec');
+
+      if (!isCamStressRecording) {
+        if (timerBadge) {
+          timerBadge.classList.remove('active', 'safe');
+        }
+        if (clockText) clockText.textContent = '00:00';
+        if (btn) {
+          btn.classList.remove('recording', 'safe-passed');
+          btn.textContent = '🔴 Quay test (không lưu)';
+        }
+        return;
+      }
+
+      const timeStr = formatClockMMSS(camStressSeconds);
+      const passed10Min = camStressSeconds >= 600; // 10 phút = 600 giây
+
+      if (timerBadge) {
+        timerBadge.classList.add('active');
+        timerBadge.classList.toggle('safe', passed10Min);
+      }
+      if (clockText) {
+        clockText.textContent = passed10Min ? `✓ ${timeStr}` : timeStr;
+      }
+      if (btn) {
+        btn.classList.toggle('recording', !passed10Min);
+        btn.classList.toggle('safe-passed', passed10Min);
+        btn.textContent = passed10Min
+          ? `🟢 Đã vượt 10p (${timeStr}) · Bấm để dừng`
+          : `⏹️ Dừng quay test (${timeStr} / 10:00)`;
+      }
+    }
+
+    function stopCamStressRecord() {
+      isCamStressRecording = false;
+      if (camStressTimer) {
+        clearInterval(camStressTimer);
+        camStressTimer = null;
+      }
+      if (camStressFallbackInterval) {
+        clearInterval(camStressFallbackInterval);
+        camStressFallbackInterval = null;
+      }
+      if (camStressRecorder) {
+        try {
+          if (camStressRecorder.state !== 'inactive') {
+            camStressRecorder.stop();
+          }
+        } catch (e) {}
+        camStressRecorder = null;
+      }
+      camStressSeconds = 0;
+      updateCamStressUI();
+    }
+
+    function startCamStressRecord() {
+      if (!currentStream) {
+        showCamStatus('Vui lòng đợi camera mở lên rồi mới bấm Quay test.', true);
+        return;
+      }
+      stopCamStressRecord();
+      isCamStressRecording = true;
+      camStressSeconds = 0;
+      updateCamStressUI();
+
+      // Ưu tiên MediaRecorder (iOS 14.3+, Android Chrome) - xả bỏ chunk ngay mỗi 1s để không tốn RAM/bộ nhớ
+      if (typeof MediaRecorder !== 'undefined') {
+        try {
+          const rec = new MediaRecorder(currentStream);
+          rec.ondataavailable = (e) => {
+            // Cố ý bỏ qua dữ liệu (không lưu vào mảng hay ổ đĩa) để test vô hạn thời gian
+            if (e && e.data) { /* discard */ }
+          };
+          rec.onerror = () => {};
+          rec.start(1000);
+          camStressRecorder = rec;
+        } catch (err) {
+          camStressRecorder = null;
+        }
+      }
+
+      // Dự phòng ép tải xử lý khung hình cho iOS cũ (iOS 12 - 14.2) chưa có MediaRecorder
+      if (!camStressRecorder) {
+        const videoEl = document.getElementById('camPreview');
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = 640;
+        offCanvas.height = 360;
+        const offCtx = offCanvas.getContext('2d');
+        camStressFallbackInterval = setInterval(() => {
+          if (!isCamStressRecording || !videoEl || videoEl.readyState < 2) return;
+          try {
+            offCtx.drawImage(videoEl, 0, 0, offCanvas.width, offCanvas.height);
+            offCtx.getImageData(0, 0, 64, 64);
+          } catch (e) {}
+        }, 33);
+      }
+
+      showCamStatus('🔴 Đang quay test ép tải (không lưu file) · Mốc 10 phút đầu màu đỏ, sau đó chuyển xanh lá.');
+
+      camStressTimer = setInterval(() => {
+        if (!isCamStressRecording) return;
+        camStressSeconds++;
+        updateCamStressUI();
+        if (camStressSeconds === 600) {
+          showCamStatus('🟢 Đã vượt mốc 10 phút an toàn! Tiếp tục đếm giờ nếu muốn test thêm.');
+        }
+      }, 1000);
+    }
+
+    function toggleCamStressRecord() {
+      if (isCamStressRecording) {
+        const lastedStr = formatClockMMSS(camStressSeconds);
+        stopCamStressRecord();
+        showCamStatus(`Đã dừng quay test (tổng thời gian chạy: ${lastedStr}).`);
+      } else {
+        startCamStressRecord();
+      }
+    }
 
     function toggleCameraFullscreen(forceState) {
       const box = document.getElementById('camVideoBox');
@@ -2692,6 +2892,7 @@
     }
 
     function stopCameraStream() {
+      stopCamStressRecord();
       const had = !!currentStream;
       if (currentStream) {
         currentStream.getTracks().forEach(t => t.stop());
@@ -3222,7 +3423,9 @@
       window.addEventListener('deviceorientation', handleOrientation);
       document.getElementById('btnGyroPerm').textContent = 'Đang đọc cảm biến 3 trục...';
     }
-	let wakeLockSentinel = null;
+
+    // --- 8. GIỮ MÀN HÌNH LUÔN SÁNG (WAKE LOCK + FALLBACK IOS CŨ) ---
+    let wakeLockSentinel = null;
     let fallbackKeepAwakeVideo = null;
 
     function startFallbackKeepAwakeVideo() {
@@ -3232,7 +3435,6 @@
         }
         return;
       }
-      // Tạo video MP4/WebM tối giản không tiếng, 1x1px để giữ màn hình trên iOS cũ
       const v = document.createElement('video');
       v.setAttribute('playsinline', '');
       v.setAttribute('muted', '');
@@ -3241,7 +3443,6 @@
       v.loop = true;
       v.playsInline = true;
       v.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;bottom:0;right:0;z-index:-1;';
-      // Video MP4 rỗng chuẩn H.264 1x1px (base64) tương thích mọi đời Safari
       v.src = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAAIZnJlZQAAAu1tZGF0AAACrgYF//+q3EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE0OCByMjc5NSBhYWE5YWE4IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlyaWdodCAyMDAzLTIwMTcgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0xIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDM6MHgxMTMgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTEgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MyBiX3B5cmFtaWQ9MiBiX2FkYXB0PTEgYl9iaWFzPTAgZGlyZWN0PTEgd2VpZ2h0Yj0xIG9wZW5fZ29wPTAgd2VpZ2h0cD0yIGtleWludD0yNTAga2V5aW50X21pbj0yNSBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTQwIHJjPWNyZiBtYnRyZWU9MSBjcmY9MjMuMCBxY29tcD0wLjYwIHFwbWluPTEwIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAFnZWRhdGEAAAErB//+q3EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE0OCByMjc5NSBhYWE5YWE4IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlyaWdodCAyMDAzLTIwMTcgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0xIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDM6MHgxMTMgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTEgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MyBiX3B5cmFtaWQ9MiBiX2FkYXB0PTEgYl9iaWFzPTAgZGlyZWN0PTEgd2VpZ2h0Yj0xIG9wZW5fZ29wPTAgd2VpZ2h0cD0yIGtleWludD0yNTAga2V5aW50X21pbj0yNSBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTQwIHJjPWNyZiBtYnRyZWU9MSBjcmY9MjMuMCBxY29tcD0wLjYwIHFwbWluPTEwIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAARtb292AAAAbG12aGQAAAAAAAAAAAAAAAAAAAPoAAAB9AABAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAACBHRyYWsAAABcdGtoZAAAAAMAAAAAAAAAAAAAAAEAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAEAAAAAAAgAAAAIAAAAAACRlbHRzAAAAHGVsc3QAAAAAAAAAAQAAAfQAAAQAAAEAAAAAAZxtZGlhAAAAIG1kaGQAAAAAAAAAAAAAAAAAAAlgAAAAXwAVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABJ21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAOdzdGJsAAAAo3N0c2QAAAAAAAAAAQAAAJNhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAIAAgBIAAAASAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGP//AAAAMWF2Y0MBZAAe/+EAGGdkAB7/4QAYZ2QAHv/hABhnZAAe/+EAGGdkAB7/4QAYZ2QAHv/hABhnZAAe/+EAGGdkAB7/4QAYZ2QAHv/hABhnZAAe/+EAGGdkAB7/4QAYZ2QAHv/hABgAAAAYc3R0cwAAAAAAAAABAAAAAwAAAgAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAAQAAAAEAAAAUc3RzegAAAAAAAAAAAAAAAwAAABxzdGNvAAAAAAAAAAEAAAAsAAAAYHVkdGEAAABYbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAraWxzdAAAACOpdG9vAAAAG2RhdGEAAAABAAAAAExhdmY1Ny44My4xMDA=';
       document.body.appendChild(v);
       fallbackKeepAwakeVideo = v;
@@ -3249,7 +3450,6 @@
     }
 
     async function enableKeepScreenAwake() {
-      // 1. Ưu tiên Wake Lock API chuẩn (iOS 16.4+, Android Chrome)
       if ('wakeLock' in navigator) {
         try {
           if (!wakeLockSentinel) {
@@ -3259,20 +3459,14 @@
             });
           }
           return;
-        } catch (err) {
-          // Nếu bị chặn hoặc lỗi thì chuyển sang phương án dự phòng
-        }
+        } catch (err) {}
       }
-      // 2. Dự phòng cho iOS cũ (iOS 12 - 16.3)
       startFallbackKeepAwakeVideo();
     }
 
-    // Tự động kích hoạt ngay khi mở app & chạm lần đầu
     enableKeepScreenAwake();
     document.addEventListener('touchstart', enableKeepScreenAwake, { passive: true });
     document.addEventListener('click', enableKeepScreenAwake, { passive: true });
-
-    // Tự xin lại quyền giữ sáng nếu người dùng thoát ra màn hình chính rồi quay lại app
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         enableKeepScreenAwake();
