@@ -583,7 +583,10 @@
     .modal-backdrop {
       display: none;
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       z-index: 9998;
       background: rgba(15, 23, 42, 0.65);
       align-items: center;
@@ -640,6 +643,8 @@
       display: none;
       position: fixed;
       top: 0;
+      right: 0;
+      bottom: 0;
       left: 0;
       width: 100%;
       height: 100%;
@@ -675,6 +680,8 @@
       display: none;
       position: fixed;
       top: 0;
+      right: 0;
+      bottom: 0;
       left: 0;
       width: 100%;
       height: 100%;
@@ -819,6 +826,7 @@
     .video-box {
       position: relative;
       width: 100%;
+      height: 62vh;
       aspect-ratio: 2/3;
       max-height: 76vh;
       background: #000000;
@@ -865,7 +873,10 @@
 
     .video-box.fullscreen {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       width: 100%;
       height: 100%;
       min-height: 100vh;
@@ -1068,7 +1079,10 @@
     #rotateOverlay {
       display: none;
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       z-index: 100000;
       background: var(--bg);
       color: var(--text);
@@ -1534,7 +1548,11 @@
       const momoNum = '0779737392';
       const btn = document.getElementById('copyMomoBtn');
       try {
-        await navigator.clipboard.writeText(momoNum);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(momoNum);
+        } else {
+          throw new Error('no-clipboard');
+        }
       } catch (err) {
         const tmp = document.createElement('textarea');
         tmp.value = momoNum;
@@ -1555,7 +1573,7 @@
       }
     }
 
-    const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+    const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
     if (!isStandalone && /iPhone|iPad|iPod|Android/.test(navigator.userAgent)) {
       document.getElementById('pwaBanner').style.display = 'block';
     }
@@ -2022,10 +2040,11 @@
           timerText.textContent = 'Hoàn tất ✓';
           updateSocCardSummary();
 
+          const finalStab = cpuState.stabilityPct !== null ? cpuState.stabilityPct : 100;
           if (cpuState.stabilityPct !== null && cpuState.stabilityPct < 75) {
             statusText.textContent = `⚠️ Hoàn tất! Độ ổn định đạt ${cpuState.stabilityPct}% (máy có hiện tượng nóng hoặc hạ xung khi tải nặng).`;
           } else {
-            statusText.textContent = `✅ Hoàn tất! CPU + GPU ổn định (${cpuState.stabilityPct ?? 100}% · ${gpuState.avgFps} FPS), không sập nguồn hay treo máy.`;
+            statusText.textContent = `✅ Hoàn tất! CPU + GPU ổn định (${finalStab}% · ${gpuState.avgFps} FPS), không sập nguồn hay treo máy.`;
           }
         }
       }, 1000);
@@ -2258,10 +2277,15 @@
       const textarea = document.getElementById('reportTextarea');
       const copyBtn = document.getElementById('copyReportBtn');
       try {
-        await navigator.clipboard.writeText(textarea.value);
-        copyBtn.textContent = 'Đã copy vào bộ nhớ tạm ✓';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(textarea.value);
+          copyBtn.textContent = 'Đã copy vào bộ nhớ tạm ✓';
+        } else {
+          throw new Error('no-clipboard');
+        }
       } catch (err) {
         textarea.select();
+        textarea.setSelectionRange(0, 99999);
         document.execCommand('copy');
         copyBtn.textContent = 'Đã copy phiếu ✓';
       }
