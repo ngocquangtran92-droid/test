@@ -835,6 +835,10 @@
       display: block;
     }
 
+    video.mirror {
+      transform: scaleX(-1);
+    }
+
     .video-box.fullscreen video {
       object-fit: contain;
     }
@@ -2116,7 +2120,10 @@
         currentStream = null;
       }
       const videoEl = document.getElementById('camPreview');
-      if (videoEl) videoEl.srcObject = null;
+      if (videoEl) {
+        videoEl.srcObject = null;
+        videoEl.classList.remove('mirror');
+      }
       if (micAnimId) {
         cancelAnimationFrame(micAnimId);
         micAnimId = null;
@@ -2670,6 +2677,7 @@
       if (videoEl) {
         try { videoEl.pause(); } catch (e) {}
         videoEl.srcObject = null;
+        videoEl.classList.remove('mirror');
       }
       return had;
     }
@@ -2805,6 +2813,9 @@
       const trackLabel = track ? (track.label || '') : '';
       const settings = (track && track.getSettings) ? track.getSettings() : {};
       const activeId = settings.deviceId || wantId || null;
+
+      const isFrontCam = classifyCam(trackLabel) === 'front' || settings.facingMode === 'user';
+      videoEl.classList.toggle('mirror', isFrontCam);
 
       if (activeId) {
         camTestedIds.add(activeId);
