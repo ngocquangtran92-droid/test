@@ -539,6 +539,30 @@
       margin-top: 2px;
     }
 
+    /* 8. Network / Wi-Fi / 4G Speed & Stability Test */
+    .net-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .net-progress-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 10px;
+    }
+
+    .net-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
     .gpu-stage {
       position: relative;
       width: 100%;
@@ -1278,6 +1302,17 @@
           </div>
           <span class="status-dot" id="badge-cpu">Chưa test</span>
         </button>
+
+        <button type="button" class="test-card full-span" id="card-network" onclick="openTest('network')">
+          <div class="card-top">
+            <div class="icon-box">Wi-Fi</div>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Test Mạng Wi-Fi & 4G</div>
+            <div class="card-desc" id="netCardDesc">Đo Ping, Jitter, tốc độ Tải xuống (Download) & Tải lên (Upload)</div>
+          </div>
+          <span class="status-dot" id="badge-network">Chưa test</span>
+        </button>
       </div>
 
       <div class="main-footer">
@@ -1554,6 +1589,60 @@
         <button type="button" class="btn btn-success" onclick="setStatus('cpu', true)">ĐẠT ✓</button>
       </div>
     </div>
+
+    <!-- 8. Panel Test Mạng Wi-Fi & 4G -->
+    <div class="panel" id="panel-network">
+      <div class="panel-header">
+        <div class="panel-title">8. Test Mạng Wi-Fi & 4G</div>
+        <button type="button" class="btn btn-ghost" onclick="closeAllTests()">Đóng</button>
+      </div>
+
+      <div class="net-metrics-grid">
+        <div class="cpu-score-box">
+          <div class="cpu-score-lbl">Độ trễ Ping</div>
+          <div class="cpu-score-val" id="netPingVal">-</div>
+          <div class="cpu-score-sub" id="netPingSub">Trung bình (ms)</div>
+        </div>
+        <div class="cpu-score-box">
+          <div class="cpu-score-lbl">Ổn định Jitter</div>
+          <div class="cpu-score-val" id="netJitterVal">-</div>
+          <div class="cpu-score-sub" id="netJitterSub">Dao động sóng</div>
+        </div>
+        <div class="cpu-score-box">
+          <div class="cpu-score-lbl">Tải xuống (Down)</div>
+          <div class="cpu-score-val" id="netDownVal">-</div>
+          <div class="cpu-score-sub" id="netDownSub">Download Mbps</div>
+        </div>
+        <div class="cpu-score-box">
+          <div class="cpu-score-lbl">Tải lên (Up)</div>
+          <div class="cpu-score-val" id="netUpVal">-</div>
+          <div class="cpu-score-sub" id="netUpSub">Upload Mbps</div>
+        </div>
+      </div>
+
+      <div class="meter-wrap">
+        <div style="display:flex; justify-content:space-between; font-size:13px;">
+          <span style="font-weight:700;">Tiến độ kiểm tra kết nối</span>
+          <strong id="netStepText" style="color:var(--primary);">Sẵn sàng</strong>
+        </div>
+        <div class="net-progress-bg">
+          <div class="net-progress-fill" id="netProgressFill"></div>
+        </div>
+        <div class="note" id="netStatusText">
+          • <strong>Đánh giá chất lượng sóng:</strong> Ping &lt; 50ms, Jitter &lt; 15ms, Download &gt; 25 Mbps và Upload &gt; 10 Mbps là Wi-Fi / 4G khỏe.<br/>
+          • <strong>Mẹo test lỗi ăng-ten / IC Wi-Fi:</strong> Đặt máy ngay cạnh cục Wi-Fi của tiệm rồi bấm đo — nếu tốc độ thu/phát tụt thấp dưới 5 Mbps hoặc Jitter nhảy &gt; 40ms là mạch sóng/ăng-ten đang yếu. Có thể tắt Wi-Fi, bật 4G để test riêng ổ SIM.
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:0;">
+        <button type="button" class="btn btn-primary" id="btnNetStart" onclick="startNetworkTest()">📶 Bắt đầu đo Wi-Fi / 4G</button>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-danger" onclick="setStatus('network', false)">LỖI ✕</button>
+        <button type="button" class="btn btn-success" onclick="setStatus('network', true)">ĐẠT ✓</button>
+      </div>
+    </div>
   </div>
 
   <!-- Modal Xuất phiếu kiểm tra -->
@@ -1673,7 +1762,8 @@
       mic: null,
       speaker: null,
       gyro: null,
-      cpu: null
+      cpu: null,
+      network: null
     };
 
     const testLabels = {
@@ -1683,7 +1773,8 @@
       mic: 'Micro thu âm',
       speaker: 'Loa trên & Loa dưới',
       gyro: 'Cảm biến xoay (Gyro)',
-      cpu: 'Hiệu năng CPU / GPU & Ép tải'
+      cpu: 'Hiệu năng CPU / GPU & Ép tải',
+      network: 'Mạng Wi-Fi & 4G'
     };
 
     // --- 7. Test CPU / GPU WebGL & Ép tải ---
@@ -2138,6 +2229,198 @@
       }, 1000);
     }
 
+    // --- 8. Test Mạng Wi-Fi & 4G (Ping, Jitter, Download & Upload) ---
+    const netState = {
+      running: false,
+      abortCtrl: null,
+      pingMs: null,
+      jitterMs: null,
+      downMbps: null,
+      upMbps: null
+    };
+
+    function stopNetworkTest() {
+      netState.running = false;
+      if (netState.abortCtrl) {
+        try { netState.abortCtrl.abort(); } catch (e) {}
+        netState.abortCtrl = null;
+      }
+      const btn = document.getElementById('btnNetStart');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '📶 Đo lại Wi-Fi / 4G';
+      }
+    }
+
+    function updateNetCardSummary() {
+      const descEl = document.getElementById('netCardDesc');
+      const parts = [
+        netState.pingMs !== null ? `Ping: ${netState.pingMs}ms` : '',
+        netState.jitterMs !== null ? `Jitter: ${netState.jitterMs}ms` : '',
+        netState.downMbps !== null ? `Down: ${netState.downMbps} Mbps` : '',
+        netState.upMbps !== null ? `Up: ${netState.upMbps} Mbps` : ''
+      ].filter(Boolean);
+      if (descEl && parts.length) {
+        descEl.textContent = parts.join(' • ');
+      }
+    }
+
+    async function startNetworkTest() {
+      if (netState.running) return;
+      if (!navigator.onLine) {
+        document.getElementById('netStatusText').textContent = '❌ Thiết bị đang ngoại tuyến (Offline). Hãy bật Wi-Fi hoặc 4G trước khi đo.';
+        return;
+      }
+
+      netState.running = true;
+      netState.abortCtrl = new AbortController();
+      const signal = netState.abortCtrl.signal;
+
+      const btn = document.getElementById('btnNetStart');
+      const stepText = document.getElementById('netStepText');
+      const fill = document.getElementById('netProgressFill');
+      const statusText = document.getElementById('netStatusText');
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang kiểm tra mạng...';
+      fill.style.width = '5%';
+
+      const pingEndpoints = [
+        'https://www.cloudflare.com/cdn-cgi/trace',
+        'https://1.1.1.1/cdn-cgi/trace',
+        window.location.href.split('#')[0]
+      ];
+
+      async function probeOnce(idx) {
+        const base = pingEndpoints[idx % pingEndpoints.length];
+        const sep = base.includes('?') ? '&' : '?';
+        const url = `${base}${sep}_t=${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const t0 = performance.now();
+        await fetch(url, { mode: 'no-cors', cache: 'no-store', signal });
+        return performance.now() - t0;
+      }
+
+      try {
+        // Bước 1: Warm-up 1 gói (DNS + TLS) không tính vào kết quả
+        stepText.textContent = 'Kết nối máy chủ...';
+        await probeOnce(0);
+        if (!netState.running) return;
+
+        // Bước 2: Đo 6 gói Ping liên tiếp
+        const samples = [];
+        for (let i = 0; i < 6; i++) {
+          if (!netState.running) return;
+          stepText.textContent = `Đo Ping (${i + 1}/6)...`;
+          fill.style.width = `${10 + i * 6}%`;
+          const ms = await probeOnce(i);
+          samples.push(ms);
+        }
+
+        const avgPing = Math.round(samples.reduce((a, b) => a + b, 0) / samples.length);
+        let diffSum = 0;
+        for (let i = 1; i < samples.length; i++) {
+          diffSum += Math.abs(samples[i] - samples[i - 1]);
+        }
+        const jitter = samples.length > 1 ? Math.round(diffSum / (samples.length - 1)) : 0;
+
+        netState.pingMs = avgPing;
+        netState.jitterMs = jitter;
+        document.getElementById('netPingVal').textContent = `${avgPing} ms`;
+        document.getElementById('netPingSub').textContent = avgPing <= 50 ? 'Phản hồi nhanh' : (avgPing <= 110 ? 'Trung bình' : 'Trễ cao');
+        document.getElementById('netJitterVal').textContent = `${jitter} ms`;
+        document.getElementById('netJitterSub').textContent = jitter <= 15 ? 'Sóng ổn định' : (jitter <= 35 ? 'Dao động nhẹ' : 'Chập chờn');
+
+        // Bước 3: Đo tốc độ tải xuống thực tế (5 MB từ Cloudflare Speedtest)
+        stepText.textContent = 'Đo tốc độ tải xuống (Down)...';
+        fill.style.width = '54%';
+
+        let downMbps = null;
+        try {
+          const dlUrl = `https://speed.cloudflare.com/__down?bytes=5000000&_t=${Date.now()}`;
+          const tStart = performance.now();
+          const resp = await fetch(dlUrl, { cache: 'no-store', signal });
+          const blob = await resp.blob();
+          const elapsedSec = Math.max(0.05, (performance.now() - tStart) / 1000);
+          const bytes = blob.size || 5000000;
+          downMbps = Number(((bytes * 8) / (elapsedSec * 1000000)).toFixed(1));
+        } catch (dlErr) {
+          if (dlErr && dlErr.name === 'AbortError') return;
+          const selfUrl = `${window.location.href.split('#')[0]}?_dl=${Date.now()}`;
+          const tStart = performance.now();
+          const resp = await fetch(selfUrl, { cache: 'no-store', signal });
+          const txt = await resp.text();
+          const elapsedSec = Math.max(0.02, (performance.now() - tStart) / 1000);
+          const bytes = Math.max(txt.length, 35000);
+          downMbps = Number(((bytes * 8) / (elapsedSec * 1000000)).toFixed(1));
+        }
+
+        if (!netState.running) return;
+        netState.downMbps = downMbps;
+        document.getElementById('netDownVal').textContent = `${downMbps} Mbps`;
+        document.getElementById('netDownSub').textContent = downMbps >= 25 ? 'Thu sóng khỏe' : (downMbps >= 8 ? 'Đủ dùng' : 'Thu sóng yếu');
+
+        // Bước 4: Đo tốc độ tải lên thực tế (2 MB lên Cloudflare Speedtest)
+        stepText.textContent = 'Đo tốc độ tải lên (Up)...';
+        fill.style.width = '80%';
+
+        let upMbps = null;
+        const uploadBytes = 2000000;
+        const payload = new Uint8Array(uploadBytes);
+        for (let i = 0; i < payload.length; i += 4096) {
+          payload[i] = (i >> 8) & 0xff;
+        }
+
+        try {
+          const upUrl = `https://speed.cloudflare.com/__up?_t=${Date.now()}`;
+          const tUpStart = performance.now();
+          await fetch(upUrl, {
+            method: 'POST',
+            body: payload,
+            cache: 'no-store',
+            signal
+          });
+          const upElapsedSec = Math.max(0.05, (performance.now() - tUpStart) / 1000);
+          upMbps = Number(((uploadBytes * 8) / (upElapsedSec * 1000000)).toFixed(1));
+        } catch (upErr) {
+          if (upErr && upErr.name === 'AbortError') return;
+          const fallbackBytes = 524288;
+          const smallPayload = payload.subarray(0, fallbackBytes);
+          const fallbackUrl = `${window.location.href.split('#')[0]}?_up=${Date.now()}`;
+          const tUpStart = performance.now();
+          await fetch(fallbackUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: smallPayload,
+            cache: 'no-store',
+            signal
+          });
+          const upElapsedSec = Math.max(0.03, (performance.now() - tUpStart) / 1000);
+          upMbps = Number(((fallbackBytes * 8) / (upElapsedSec * 1000000)).toFixed(1));
+        }
+
+        if (!netState.running) return;
+        netState.upMbps = upMbps;
+        document.getElementById('netUpVal').textContent = `${upMbps} Mbps`;
+        document.getElementById('netUpSub').textContent = upMbps >= 10 ? 'Phát sóng khỏe' : (upMbps >= 3 ? 'Đủ dùng' : 'Phát sóng yếu');
+
+        fill.style.width = '100%';
+        stepText.textContent = 'Hoàn tất ✓';
+        updateNetCardSummary();
+
+        if (downMbps < 5 || upMbps < 2 || avgPing > 130 || jitter > 40) {
+          statusText.textContent = `⚠️ Sóng yếu hoặc chập chờn (Ping ${avgPing}ms · Jitter ${jitter}ms · Down ${downMbps} / Up ${upMbps} Mbps). Hãy đối chiếu với máy khác cạnh cùng router Wi-Fi để xác định lỗi ăng-ten / IC Wi-Fi.`;
+        } else {
+          statusText.textContent = `✅ Kết nối mạng ổn định (Ping ${avgPing}ms · Jitter ${jitter}ms · Down ${downMbps} / Up ${upMbps} Mbps), thu phát sóng bình thường.`;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        stepText.textContent = 'Lỗi kết nối';
+        statusText.textContent = '❌ Không thể kết nối máy chủ đo mạng. Kiểm tra lại Wi-Fi / 4G hoặc IC sóng trên máy.';
+      } finally {
+        stopNetworkTest();
+      }
+    }
+
     let currentStream = null;
     let micAudioCtx = null;
     let micAnalyser = null;
@@ -2223,6 +2506,7 @@
       stopCamStressRecord();
       toggleCameraFullscreen(false);
       stopAllSocTests();
+      stopNetworkTest();
       if (currentStream) {
         currentStream.getTracks().forEach(t => t.stop());
         currentStream = null;
@@ -2342,6 +2626,14 @@
             cpuState.stabilityPct !== null ? `Ổn định ${cpuState.stabilityPct}%` : ''
           ].filter(Boolean).join(', ');
           if (pts) extra = ` (${pts})`;
+        } else if (key === 'network' && (netState.pingMs !== null || netState.downMbps !== null || netState.upMbps !== null)) {
+          const netPts = [
+            netState.pingMs !== null ? `Ping ${netState.pingMs}ms` : '',
+            netState.jitterMs !== null ? `Jitter ${netState.jitterMs}ms` : '',
+            netState.downMbps !== null ? `Down ${netState.downMbps} Mbps` : '',
+            netState.upMbps !== null ? `Up ${netState.upMbps} Mbps` : ''
+          ].filter(Boolean).join(', ');
+          if (netPts) extra = ` (${netPts})`;
         }
         lines.push(`${index + 1}. ${testLabels[key]}: ${statusStr}${extra}`);
       });
@@ -3444,7 +3736,7 @@
       document.getElementById('btnGyroPerm').textContent = 'Đang đọc cảm biến 3 trục...';
     }
 
-    // --- 8. GIỮ MÀN HÌNH LUÔN SÁNG (WAKE LOCK + FALLBACK IOS CŨ) ---
+    // --- 9. GIỮ MÀN HÌNH LUÔN SÁNG (WAKE LOCK + FALLBACK IOS CŨ) ---
     let wakeLockSentinel = null;
     let fallbackKeepAwakeVideo = null;
 
