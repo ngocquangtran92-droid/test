@@ -1,5 +1,5 @@
 const CACHE_NAME = 'ipdiag-v1';
-const FILES_TO_CACHE = [
+const ASSETS = [
   './',
   './index.html',
   './site.webmanifest',
@@ -8,33 +8,32 @@ const FILES_TO_CACHE = [
   './ipdiag-192.png'
 ];
 
-// 1. Cài đặt và lưu toàn bộ file vào bộ nhớ máy
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(FILES_TO_CACHE))
-  );
+// Cài đặt và lưu sẵn các file vào bộ nhớ máy để chạy Offline
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
   self.skipWaiting();
 });
 
-// 2. Xóa bộ nhớ cũ nếu bạn nâng cấp phiên bản mới
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keyList) =>
-      Promise.all(
-        keyList.map((key) => {
-          if (key !== CACHE_NAME) return caches.delete(key);
-        })
-      )
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
 });
 
-// 3. Chặn yêu cầu mạng: Ưu tiên lấy từ bộ nhớ máy trước (chạy Offline)
-self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      return cachedResponse || fetch(event.request);
-    })
+// Chiến lược Network-First:
+// 1. Có mạng -> Tải bản mới nhất từ server về dùng ngay & cập nhật đè vào cache
+// 2. Mất mạng (Offline) -> Tự động móc bản đã lưu trong cache ra chạy
+self.addEventListener('fetch', (e) => {
+  e.respondWith(
+    fetch(e.request)
+      .then((res) => {
+        const resClone = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, resClone));
+        return res;
+      })
+      .catch(() => caches.match(e.request))
   );
 });
