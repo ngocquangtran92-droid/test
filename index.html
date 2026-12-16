@@ -4,18 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 
-  <!-- Cấu hình chạy tràn viền qua cả tai thỏ / Dynamic Island khi Thêm vào Màn hình chính iPhone -->
+  <!-- Cấu hình chạy tràn viền qua cả tai thỏ / Dynamic Island khi Thêm vào Màn hình chính -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="metaStatusBar" />
-  <meta name="apple-mobile-web-app-title" content="iP Diag" />
+  <meta name="apple-mobile-web-app-title" content="Tui Check" />
   <meta name="theme-color" content="#f2f2f7" id="metaThemeColor" />
   <link rel="icon" type="image/svg+xml" href="ipdiag.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="ipdiag-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="ipdiag-180.png" />
   <link rel="manifest" href="site.webmanifest" />
 
-  <title>iP Diag</title>
+  <title>TuiCheck</title>
   <style>
     :root {
       --bg: #f2f2f7;
@@ -54,7 +54,7 @@
       --shadow: 0 4px 14px rgba(2, 132, 199, 0.08);
     }
 
-    /* Giao diện Tối OLED Pro nâng cấp */
+    /* Giao diện Tối OLED Pro */
     html.theme-dark,
     body.theme-dark {
       --bg: #05070c;
@@ -223,22 +223,57 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      padding: 6px 2px 14px;
+      gap: 10px;
+      padding: 4px 2px 14px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 14px;
     }
 
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      flex: 0 0 38px;
+      object-fit: cover;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
     header h1 {
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.4px;
+      line-height: 1.15;
+    }
+
+    .brand-subtitle {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-right {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .theme-btn {
@@ -1313,14 +1348,20 @@
   <div id="safeAreaProbe" aria-hidden="true"></div>
   <div class="container" id="mainContainer">
     <header>
-      <h1>iPhone Diagnostics</h1>
+      <div class="brand-group">
+        <img src="ipdiag.svg" alt="Logo TuiCheck" class="brand-logo" />
+        <div class="brand-text">
+          <h1>TuiCheck</h1>
+          <span class="brand-subtitle">Tự kiểm tra phần cứng</span>
+        </div>
+      </div>
       <div class="header-right">
         <button type="button" class="theme-btn" id="themeToggleBtn" onclick="cycleTheme()">🎨 Sáng</button>
       </div>
     </header>
 
     <div class="pwa-banner" id="pwaBanner">
-      💡 Thêm iP Diag vào Màn hình chính: Trong Safari hoặc Chrome, bấm <strong>Chia sẻ → Thêm vào Màn hình chính → Thêm</strong>. Sau đó mở iP Diag từ icon trên Màn hình chính. Nếu icon cũ không mở như ứng dụng, hãy xóa icon đó rồi thêm lại.<br>
+      💡 Thêm <strong>Tui Check</strong> vào Màn hình chính: Trong Safari hoặc Chrome, bấm <strong>Chia sẻ → Thêm vào Màn hình chính → Thêm</strong>. Sau đó mở Tui Check từ icon trên Màn hình chính. Nếu icon cũ không mở như ứng dụng, hãy xóa icon đó rồi thêm lại.<br>
       📱 Android: Mở trang bằng Chrome → ⋮ → Cài đặt và tạo lối tắt → Cài đặt. Ứng dụng sẽ hiển thị trên Màn hình chính.
     </div>
 
@@ -2696,7 +2737,7 @@
       const lines = [];
       const totalItems = Object.keys(testResults).length;
 
-      lines.push('📋 PHIẾU KIỂM TRA CHỨC NĂNG IPHONE');
+      lines.push('📋 PHIẾU KIỂM TRA CHỨC NĂNG — TUICHECK');
       if (deviceName) {
         lines.push(`📱 Thiết bị: ${deviceName}`);
       }

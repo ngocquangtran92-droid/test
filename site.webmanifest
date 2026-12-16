@@ -1,7 +1,7 @@
 {
   "id": "./index.html",
-  "name": "iP Diag",
-  "short_name": "iP Diag",
+  "name": "TuiCheck",
+  "short_name": "Tui Check",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
