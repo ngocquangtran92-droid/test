@@ -1891,7 +1891,7 @@
       }
     }
 
-    const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    const isStandalone = window.navigator.standalone === true || (window.matchMedia && ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(m => window.matchMedia('(display-mode: ' + m + ')').matches));
     if (!isStandalone && /iPhone|iPad|iPod|Android/.test(navigator.userAgent)) {
       document.getElementById('pwaBanner').style.display = 'block';
     }
