@@ -4119,6 +4119,13 @@
         enableKeepScreenAwake();
       }
     });
+
+    // Đăng ký service worker để app chạy được khi không có mạng (cần HTTPS, mở online ít nhất 1 lần)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>

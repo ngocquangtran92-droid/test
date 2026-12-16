@@ -1,12 +1,17 @@
-const CACHE_NAME = 'ipdiag-v1';
+const CACHE_NAME = 'ipdiag-v2';
 const ASSETS = [
   './',
   './index.html',
   './site.webmanifest',
   './ipdiag.svg',
   './ipdiag-180.png',
-  './ipdiag-192.png'
+  './ipdiag-192.png',
+  './ipdiag-512.png'
 ];
+
+// Chờ mạng tối đa bao nhiêu mili-giây trước khi dùng bản đã lưu (chỉ áp dụng khi đã có bản lưu).
+// Wi-Fi yếu / treo -> app vẫn mở nhanh bằng bản cache. Muốn luôn chờ mạng thì đặt 0.
+const NETWORK_TIMEOUT_MS = 3000;
 
 // Cài đặt và lưu sẵn các file vào bộ nhớ máy để chạy Offline
 self.addEventListener('install', (e) => {
@@ -23,17 +28,48 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
-// Chiến lược Network-First:
+// Chiến lược Network-First (chỉ cho file của chính app):
 // 1. Có mạng -> Tải bản mới nhất từ server về dùng ngay & cập nhật đè vào cache
-// 2. Mất mạng (Offline) -> Tự động móc bản đã lưu trong cache ra chạy
+// 2. Mất mạng / mạng quá chậm -> Dùng bản đã lưu trong cache
+//
+// KHÔNG can thiệp vào: request không phải GET, request sang domain khác
+// (Cloudflare của bài test mạng) và URL có tham số bắt đầu bằng "_" (_t, _dl, _up...)
+// để số liệu Ping / Down / Up không bị lệch và cache không bị đầy rác.
 self.addEventListener('fetch', (e) => {
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        const resClone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, resClone));
-        return res;
-      })
-      .catch(() => caches.match(e.request))
-  );
+  const req = e.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+  if (url.origin !== self.location.origin) return;
+  for (const key of url.searchParams.keys()) {
+    if (key.startsWith('_')) return;
+  }
+
+  e.respondWith(networkFirst(e, req));
 });
+
+async function networkFirst(e, req) {
+  const cache = await caches.open(CACHE_NAME);
+  let cached = await cache.match(req, { ignoreSearch: true });
+  if (!cached && req.mode === 'navigate') {
+    cached = await cache.match('./index.html');
+  }
+
+  const network = fetch(req).then((res) => {
+    if (res && res.ok) {
+      cache.put(req, res.clone()).catch(() => {});
+    }
+    return res;
+  });
+  // Giữ service worker sống cho tới khi cập nhật cache xong (kể cả khi đã trả bản cũ)
+  e.waitUntil(network.catch(() => {}));
+
+  if (!cached) return network; // Chưa có bản lưu -> bắt buộc chờ mạng
+
+  const fallbackOnError = network.catch(() => cached);
+  if (!NETWORK_TIMEOUT_MS) return fallbackOnError;
+
+  const timeout = new Promise((resolve) => setTimeout(() => resolve(cached), NETWORK_TIMEOUT_MS));
+  return Promise.race([fallbackOnError, timeout]);
+}
