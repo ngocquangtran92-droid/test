@@ -566,6 +566,12 @@
       width: 100%;
       box-shadow: 0 3px 10px rgba(0, 122, 255, 0.2);
     }
+    .btn-blue-touch {
+      background: #2563eb;
+      color: #ffffff;
+      width: 100%;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
     .btn-success {
       background: var(--success);
       color: #ffffff;
@@ -580,6 +586,7 @@
     .btn-play-rec { background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(0, 122, 255, 0.28); flex: 1; }
     .btn-play-rec.playing { background: var(--primary); color: var(--primary-text); }
     .btn-row { display: flex; gap: 10px; margin-top: 14px; }
+    .btn-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
 
     /* Tùy chỉnh kích thước ô cảm ứng tự do */
     .size-picker {
@@ -1515,8 +1522,9 @@
         </div>
       </div>
 
-      <div class="btn-row">
-        <button type="button" class="btn btn-primary" onclick="startTouchTest()">Mở lưới cảm ứng</button>
+      <div class="btn-stack">
+        <button type="button" class="btn btn-primary" onclick="startTouchTest('outline')">Mở lưới cảm ứng</button>
+        <button type="button" class="btn btn-blue-touch" onclick="startTouchTest('blue')">Mở cảm ứng màu blue</button>
       </div>
       <div class="btn-row">
         <button type="button" class="btn btn-danger" onclick="setStatus('touch', false)">LỖI ✕</button>
@@ -2957,7 +2965,6 @@
       const chunksCopy = micRecordedChunks.slice();
       const totalSamples = micRecordedSamples;
 
-      // Dừng hẳn luồng ghi âm/AudioContext sau khi thu xong để khi phát lại iPhone không bị kẹt đường tiếng
       teardownMicAudioGraph();
 
       const btnRec = document.getElementById('btnRecord10s');
@@ -2993,7 +3000,6 @@
         return;
       }
 
-      // Đảm bảo luồng thu âm/monitor đang tắt khi phát lại
       if (isMicRecording) {
         finishMicRecord10s();
       } else {
@@ -3249,6 +3255,7 @@
     const activeTouches = {};
     const TOUCH_GAP_MS = 120;
 
+    let touchMode = 'outline'; // 'outline' | 'blue'
     let customCellSize = 30;
     let targetBoxes = [];
     let screenW = 0;
@@ -3256,6 +3263,7 @@
     let safeTopInset = 0;
     let safeBottomInset = 0;
     let currentFingers = 0;
+    let touchAutoFinishTimer = null;
 
     function readSafeInsets() {
       if (!safeAreaProbe) return { top: 0, bottom: 0 };
@@ -3282,7 +3290,7 @@
       onSlideCellSize(sizePx);
     }
 
-    function buildTouchBoxes(w, h, size, topOffset = 0, bottomOffset = 0) {
+    function buildTouchBoxes(w, h, size, topOffset = 0, bottomOffset = 0, mode = 'outline') {
       const boxes = [];
       const clampedTop = Math.max(0, Math.min(topOffset, Math.max(0, h - size * 4)));
       const clampedBottom = Math.max(0, Math.min(bottomOffset, Math.max(0, h - clampedTop - size * 4)));
@@ -3292,6 +3300,15 @@
       const rows = Math.max(8, Math.round(usableH / size));
       const boxW = w / cols;
       const boxH = usableH / rows;
+
+      if (mode === 'blue') {
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            boxes.push({ x: c * boxW, y: clampedTop + r * boxH, w: boxW, h: boxH, hit: false });
+          }
+        }
+        return boxes;
+      }
 
       for (let c = 0; c < cols; c++) {
         boxes.push({ x: c * boxW, y: clampedTop, w: boxW, h: boxH, hit: false });
@@ -3339,12 +3356,19 @@
       return { width: w, height: h };
     }
 
-    function startTouchTest() {
+    function startTouchTest(mode = 'outline') {
+      touchMode = mode === 'blue' ? 'blue' : 'outline';
+      if (touchAutoFinishTimer) {
+        clearTimeout(touchAutoFinishTimer);
+        touchAutoFinishTimer = null;
+      }
+
       document.getElementById('mainContainer').style.display = 'none';
       lockFullViewport(true);
 
       const overlay = document.getElementById('touchOverlay');
       overlay.style.display = 'block';
+      overlay.style.background = touchMode === 'blue' ? '#eff6ff' : '#ffffff';
 
       const dim = measureOverlaySize(overlay);
       screenW = dim.width;
@@ -3367,7 +3391,11 @@
     }
 
     function resetTouchGrid() {
-      targetBoxes = buildTouchBoxes(screenW, screenH, customCellSize, safeTopInset, safeBottomInset);
+      if (touchAutoFinishTimer) {
+        clearTimeout(touchAutoFinishTimer);
+        touchAutoFinishTimer = null;
+      }
+      targetBoxes = buildTouchBoxes(screenW, screenH, customCellSize, safeTopInset, safeBottomInset, touchMode);
       currentFingers = 0;
       for (let key in activeTouches) {
         delete activeTouches[key];
@@ -3379,14 +3407,19 @@
     }
 
     function redrawTouchBoard() {
-      gridCtx.fillStyle = '#ffffff';
+      const isBlue = touchMode === 'blue';
+      gridCtx.fillStyle = isBlue ? '#eff6ff' : '#ffffff';
       gridCtx.fillRect(0, 0, screenW, screenH);
+
+      const hitFill = isBlue ? '#2563eb' : '#00ff00';
+      const emptyFill = isBlue ? '#dbeafe' : '#ffffff';
+      const strokeColor = isBlue ? 'rgba(37, 99, 235, 0.35)' : 'rgba(0, 0, 0, 0.45)';
 
       for (let i = 0; i < targetBoxes.length; i++) {
         const b = targetBoxes[i];
-        gridCtx.fillStyle = b.hit ? '#00ff00' : '#ffffff';
+        gridCtx.fillStyle = b.hit ? hitFill : emptyFill;
         gridCtx.fillRect(b.x, b.y, b.w, b.h);
-        gridCtx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+        gridCtx.strokeStyle = strokeColor;
         gridCtx.lineWidth = 1;
         gridCtx.strokeRect(b.x + 0.5, b.y + 0.5, Math.max(1, b.w - 1), Math.max(1, b.h - 1));
       }
@@ -3438,6 +3471,19 @@
       return changed;
     }
 
+    function checkBlueTouchCompleted() {
+      if (touchMode !== 'blue' || !targetBoxes.length || touchAutoFinishTimer) return;
+      for (let i = 0; i < targetBoxes.length; i++) {
+        if (!targetBoxes[i].hit) return;
+      }
+      touchStats.textContent = `100% · ĐẠT ✓`;
+      touchAutoFinishTimer = setTimeout(() => {
+        touchAutoFinishTimer = null;
+        stopTouchTest();
+        setStatus('touch', true);
+      }, 220);
+    }
+
     function updateTouchHUD() {
       let filled = 0;
       for (let i = 0; i < targetBoxes.length; i++) {
@@ -3445,9 +3491,16 @@
       }
       const pct = targetBoxes.length > 0 ? Math.round((filled / targetBoxes.length) * 100) : 0;
       touchStats.textContent = `${pct}% | ${currentFingers} ngón`;
+      if (pct >= 100 && touchMode === 'blue') {
+        checkBlueTouchCompleted();
+      }
     }
 
     function stopTouchTest() {
+      if (touchAutoFinishTimer) {
+        clearTimeout(touchAutoFinishTimer);
+        touchAutoFinishTimer = null;
+      }
       document.getElementById('touchOverlay').style.display = 'none';
       lockFullViewport(false);
       document.getElementById('mainContainer').style.display = 'block';
@@ -3461,10 +3514,12 @@
       for (let t of e.changedTouches) {
         activeTouches[t.identifier] = { x: t.clientX, y: t.clientY, t: e.timeStamp };
         if (markCellAt(t.clientX, t.clientY)) changed = true;
-        lineCtx.beginPath();
-        lineCtx.arc(t.clientX, t.clientY, 2.5, 0, Math.PI * 2);
-        lineCtx.fillStyle = '#000000';
-        lineCtx.fill();
+        if (touchMode !== 'blue') {
+          lineCtx.beginPath();
+          lineCtx.arc(t.clientX, t.clientY, 2.5, 0, Math.PI * 2);
+          lineCtx.fillStyle = '#000000';
+          lineCtx.fill();
+        }
       }
       if (changed) redrawTouchBoard();
       updateTouchHUD();
@@ -3482,7 +3537,7 @@
         } else {
           if (markCellAt(t.clientX, t.clientY)) changed = true;
         }
-        if (prev) {
+        if (prev && touchMode !== 'blue') {
           lineCtx.beginPath();
           lineCtx.moveTo(prev.x, prev.y);
           lineCtx.lineTo(t.clientX, t.clientY);
@@ -4120,14 +4175,11 @@
       }
     });
 
-    // Android PWA: quay lại từ Home đôi khi bị kẹt dải màu ở chỗ thanh trạng thái.
-    // Tải lại trang sẽ sửa được, nên mỗi lần thoát ra rồi vào lại app là tự tải lại.
-    // LƯU Ý: kết quả chưa lưu sẽ bị xóa mỗi lần như vậy (nhớ sao chép phiếu trước khi rời app).
     (function autoReloadOnResume() {
       if (!isStandalone || !/Android/.test(navigator.userAgent)) return;
 
-      const MIN_HIDDEN_MS = 300;    // bỏ qua các lần nháy rất ngắn
-      const MIN_GAP_MS = 10000;     // chống tải lại liên tục: tối đa 1 lần / 10 giây
+      const MIN_HIDDEN_MS = 300;
+      const MIN_GAP_MS = 10000;
       const GUARD_KEY = 'tuicheck_autoreload_at';
       let hiddenAt = 0;
 
@@ -4153,7 +4205,6 @@
       window.addEventListener('pageshow', (e) => { if (e.persisted) reloadOnce(); });
     })();
 
-    // Đăng ký service worker để app chạy được khi không có mạng (cần HTTPS, mở online ít nhất 1 lần)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
