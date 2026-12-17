@@ -1,7 +1,8 @@
-const CACHE_NAME = 'ipdiag-v3';
+const CACHE_NAME = 'ipdiag-v4';
 const ASSETS = [
   './',
   './index.html',
+  './app.js',
   './site.webmanifest',
   './ipdiag.svg',
   './ipdiag-180.png',
