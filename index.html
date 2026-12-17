@@ -27,6 +27,8 @@
       --primary: #007aff;
       --primary-soft: rgba(0, 122, 255, 0.11);
       --primary-text: #ffffff;
+      --modern-touch-bg: #7c3aed;
+      --modern-touch-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);
       --success: #16a34a;
       --success-soft: rgba(22, 163, 74, 0.13);
       --danger: #e11d48;
@@ -46,6 +48,8 @@
       --primary: #0284c7;
       --primary-soft: rgba(2, 132, 199, 0.14);
       --primary-text: #ffffff;
+      --modern-touch-bg: #7c3aed;
+      --modern-touch-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);
       --success: #15803d;
       --success-soft: rgba(21, 128, 61, 0.14);
       --danger: #dc2626;
@@ -66,6 +70,8 @@
       --primary: #38bdf8;
       --primary-soft: rgba(56, 189, 248, 0.14);
       --primary-text: #04101d;
+      --modern-touch-bg: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);
+      --modern-touch-shadow: 0 6px 18px rgba(168, 85, 247, 0.32);
       --success: #34d399;
       --success-soft: rgba(52, 211, 153, 0.15);
       --danger: #fb7185;
@@ -566,11 +572,11 @@
       width: 100%;
       box-shadow: 0 3px 10px rgba(0, 122, 255, 0.2);
     }
-    .btn-blue-touch {
-      background: #2563eb;
+    .btn-modern-touch {
+      background: var(--modern-touch-bg);
       color: #ffffff;
       width: 100%;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+      box-shadow: var(--modern-touch-shadow);
     }
     .btn-success {
       background: var(--success);
@@ -1523,8 +1529,8 @@
       </div>
 
       <div class="btn-stack">
-        <button type="button" class="btn btn-primary" onclick="startTouchTest('outline')">Mở lưới cảm ứng</button>
-        <button type="button" class="btn btn-blue-touch" onclick="startTouchTest('blue')">Mở cảm ứng màu blue</button>
+        <button type="button" class="btn btn-primary" onclick="startTouchTest('classic')">Classic</button>
+        <button type="button" class="btn btn-modern-touch" onclick="startTouchTest('modern')">Hiện Đại</button>
       </div>
       <div class="btn-row">
         <button type="button" class="btn btn-danger" onclick="setStatus('touch', false)">LỖI ✕</button>
@@ -3244,7 +3250,7 @@
       }
     }
 
-    // --- 2. Test Cảm ứng (Lưới con 3x3 kiểm tra điểm liệt từng phần trong ô) ---
+    // --- 2. Test Cảm ứng (Classic: sát nhau, không bo góc | Hiện Đại: hở + bo góc + lưới con 3x3) ---
     const gridCanvas = document.getElementById('gridCanvas');
     const gridCtx = gridCanvas.getContext('2d');
     const lineCanvas = document.getElementById('lineCanvas');
@@ -3254,9 +3260,9 @@
     const safeAreaProbe = document.getElementById('safeAreaProbe');
     const activeTouches = {};
     const TOUCH_GAP_MS = 120;
-    const SUB_GRID = 3; // Chia mỗi ô thành 3x3 = 9 vùng con để soi điểm liệt kỹ hơn
+    const SUB_GRID = 3;
 
-    let touchMode = 'outline'; // 'outline' | 'blue'
+    let touchMode = 'classic'; // 'classic' | 'modern'
     let customCellSize = 30;
     let targetBoxes = [];
     let screenW = 0;
@@ -3302,7 +3308,7 @@
       };
     }
 
-    function buildTouchBoxes(w, h, size, topOffset = 0, bottomOffset = 0, mode = 'outline') {
+    function buildTouchBoxes(w, h, size, topOffset = 0, bottomOffset = 0, mode = 'classic') {
       const boxes = [];
       const clampedTop = Math.max(0, Math.min(topOffset, Math.max(0, h - size * 4)));
       const clampedBottom = Math.max(0, Math.min(bottomOffset, Math.max(0, h - clampedTop - size * 4)));
@@ -3313,7 +3319,7 @@
       const boxW = w / cols;
       const boxH = usableH / rows;
 
-      if (mode === 'blue') {
+      if (mode === 'modern') {
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
             boxes.push(createTouchBox(c * boxW, clampedTop + r * boxH, boxW, boxH));
@@ -3368,8 +3374,8 @@
       return { width: w, height: h };
     }
 
-    function startTouchTest(mode = 'outline') {
-      touchMode = mode === 'blue' ? 'blue' : 'outline';
+    function startTouchTest(mode = 'classic') {
+      touchMode = mode === 'modern' ? 'modern' : 'classic';
       if (touchAutoFinishTimer) {
         clearTimeout(touchAutoFinishTimer);
         touchAutoFinishTimer = null;
@@ -3380,7 +3386,7 @@
 
       const overlay = document.getElementById('touchOverlay');
       overlay.style.display = 'block';
-      overlay.style.background = touchMode === 'blue' ? '#eff6ff' : '#ffffff';
+      overlay.style.background = touchMode === 'modern' ? '#f5f3ff' : '#ffffff';
 
       const dim = measureOverlaySize(overlay);
       screenW = dim.width;
@@ -3443,15 +3449,27 @@
     }
 
     function redrawTouchBoard() {
-      const isBlue = touchMode === 'blue';
-      gridCtx.fillStyle = isBlue ? '#eff6ff' : '#ffffff';
+      const isModern = touchMode === 'modern';
+      gridCtx.fillStyle = isModern ? '#f5f3ff' : '#ffffff';
       gridCtx.fillRect(0, 0, screenW, screenH);
 
-      const fullFill = isBlue ? '#2563eb' : '#00ff00';
-      const partialFill = isBlue ? '#93c5fd' : '#fef08a';
-      const subHitFill = isBlue ? '#3b82f6' : '#4ade80';
-      const emptyFill = isBlue ? '#dbeafe' : '#ffffff';
-      const strokeColor = isBlue ? 'rgba(37, 99, 235, 0.35)' : 'rgba(0, 0, 0, 0.45)';
+      if (!isModern) {
+        for (let i = 0; i < targetBoxes.length; i++) {
+          const b = targetBoxes[i];
+          gridCtx.fillStyle = b.hit ? '#00ff00' : '#ffffff';
+          gridCtx.fillRect(b.x, b.y, b.w, b.h);
+          gridCtx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+          gridCtx.lineWidth = 1;
+          gridCtx.strokeRect(b.x, b.y, b.w, b.h);
+        }
+        return;
+      }
+
+      const fullFill = '#7c3aed';
+      const partialFill = '#ddd6fe';
+      const subHitFill = '#9333ea';
+      const emptyFill = '#ede9fe';
+      const strokeColor = 'rgba(124, 58, 237, 0.35)';
       const gap = 2;
 
       for (let i = 0; i < targetBoxes.length; i++) {
@@ -3519,7 +3537,12 @@
       for (let i = 0; i < targetBoxes.length; i++) {
         const b = targetBoxes[i];
         if (!b.hit && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
-          if (markSubCellAt(b, x, y)) changed = true;
+          if (touchMode === 'modern') {
+            if (markSubCellAt(b, x, y)) changed = true;
+          } else {
+            b.hit = true;
+            changed = true;
+          }
         }
       }
       return changed;
@@ -3548,20 +3571,32 @@
     }
 
     function markSegment(x1, y1, x2, y2) {
+      if (touchMode === 'modern') {
+        let changed = false;
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const steps = Math.max(1, Math.ceil(dist / 4));
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const px = x1 + (x2 - x1) * t;
+          const py = y1 + (y2 - y1) * t;
+          if (markCellAt(px, py)) changed = true;
+        }
+        return changed;
+      }
+
       let changed = false;
-      const dist = Math.hypot(x2 - x1, y2 - y1);
-      const steps = Math.max(1, Math.ceil(dist / 4));
-      for (let s = 0; s <= steps; s++) {
-        const t = s / steps;
-        const px = x1 + (x2 - x1) * t;
-        const py = y1 + (y2 - y1) * t;
-        if (markCellAt(px, py)) changed = true;
+      for (let i = 0; i < targetBoxes.length; i++) {
+        const b = targetBoxes[i];
+        if (!b.hit && segmentHitsBox(x1, y1, x2, y2, b)) {
+          b.hit = true;
+          changed = true;
+        }
       }
       return changed;
     }
 
-    function checkBlueTouchCompleted() {
-      if (touchMode !== 'blue' || !targetBoxes.length || touchAutoFinishTimer) return;
+    function checkModernTouchCompleted() {
+      if (touchMode !== 'modern' || !targetBoxes.length || touchAutoFinishTimer) return;
       for (let i = 0; i < targetBoxes.length; i++) {
         if (!targetBoxes[i].hit) return;
       }
@@ -3574,17 +3609,27 @@
     }
 
     function updateTouchHUD() {
-      const subsPerBox = SUB_GRID * SUB_GRID;
-      let hitUnits = 0;
+      if (touchMode === 'modern') {
+        const subsPerBox = SUB_GRID * SUB_GRID;
+        let hitUnits = 0;
+        for (let i = 0; i < targetBoxes.length; i++) {
+          hitUnits += getBoxHitCount(targetBoxes[i]);
+        }
+        const totalUnits = targetBoxes.length * subsPerBox;
+        const pct = totalUnits > 0 ? Math.round((hitUnits / totalUnits) * 100) : 0;
+        touchStats.textContent = `${pct}% | ${currentFingers} ngón`;
+        if (pct >= 100) {
+          checkModernTouchCompleted();
+        }
+        return;
+      }
+
+      let filled = 0;
       for (let i = 0; i < targetBoxes.length; i++) {
-        hitUnits += getBoxHitCount(targetBoxes[i]);
+        if (targetBoxes[i].hit) filled++;
       }
-      const totalUnits = targetBoxes.length * subsPerBox;
-      const pct = totalUnits > 0 ? Math.round((hitUnits / totalUnits) * 100) : 0;
+      const pct = targetBoxes.length > 0 ? Math.round((filled / targetBoxes.length) * 100) : 0;
       touchStats.textContent = `${pct}% | ${currentFingers} ngón`;
-      if (pct >= 100 && touchMode === 'blue') {
-        checkBlueTouchCompleted();
-      }
     }
 
     function stopTouchTest() {
@@ -3605,7 +3650,7 @@
       for (let t of e.changedTouches) {
         activeTouches[t.identifier] = { x: t.clientX, y: t.clientY, t: e.timeStamp };
         if (markCellAt(t.clientX, t.clientY)) changed = true;
-        if (touchMode !== 'blue') {
+        if (touchMode === 'classic') {
           lineCtx.beginPath();
           lineCtx.arc(t.clientX, t.clientY, 2.5, 0, Math.PI * 2);
           lineCtx.fillStyle = '#000000';
@@ -3628,7 +3673,7 @@
         } else {
           if (markCellAt(t.clientX, t.clientY)) changed = true;
         }
-        if (prev && touchMode !== 'blue') {
+        if (prev && touchMode === 'classic') {
           lineCtx.beginPath();
           lineCtx.moveTo(prev.x, prev.y);
           lineCtx.lineTo(t.clientX, t.clientY);
