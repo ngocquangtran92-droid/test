@@ -3115,7 +3115,7 @@
       const lines = [];
       const totalItems = Object.keys(testResults).length;
 
-      lines.push('📋 PHIẾU KIỂM TRA CHỨC NĂNG — TUICHECK');
+      lines.push('📋 PHIẾU KIỂM TRA CHỨC Năng — TUICHECK');
       if (deviceName) {
         lines.push(`📱 Thiết bị: ${deviceName}`);
       }
@@ -3406,6 +3406,21 @@
       updateTouchHUD();
     }
 
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
     function redrawTouchBoard() {
       const isBlue = touchMode === 'blue';
       gridCtx.fillStyle = isBlue ? '#eff6ff' : '#ffffff';
@@ -3414,14 +3429,22 @@
       const hitFill = isBlue ? '#2563eb' : '#00ff00';
       const emptyFill = isBlue ? '#dbeafe' : '#ffffff';
       const strokeColor = isBlue ? 'rgba(37, 99, 235, 0.35)' : 'rgba(0, 0, 0, 0.45)';
+      const gap = 2;
 
       for (let i = 0; i < targetBoxes.length; i++) {
         const b = targetBoxes[i];
+        const gx = b.x + gap;
+        const gy = b.y + gap;
+        const gw = Math.max(2, b.w - gap * 2);
+        const gh = Math.max(2, b.h - gap * 2);
+        const radius = Math.min(5, gw / 3, gh / 3);
+
+        drawRoundedRect(gridCtx, gx, gy, gw, gh, radius);
         gridCtx.fillStyle = b.hit ? hitFill : emptyFill;
-        gridCtx.fillRect(b.x, b.y, b.w, b.h);
+        gridCtx.fill();
         gridCtx.strokeStyle = strokeColor;
         gridCtx.lineWidth = 1;
-        gridCtx.strokeRect(b.x + 0.5, b.y + 0.5, Math.max(1, b.w - 1), Math.max(1, b.h - 1));
+        gridCtx.stroke();
       }
     }
 
