@@ -27,8 +27,6 @@
       --primary: #007aff;
       --primary-soft: rgba(0, 122, 255, 0.11);
       --primary-text: #ffffff;
-      --modern-touch-bg: #7c3aed;
-      --modern-touch-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);
       --success: #16a34a;
       --success-soft: rgba(22, 163, 74, 0.13);
       --danger: #e11d48;
@@ -48,8 +46,6 @@
       --primary: #0284c7;
       --primary-soft: rgba(2, 132, 199, 0.14);
       --primary-text: #ffffff;
-      --modern-touch-bg: #7c3aed;
-      --modern-touch-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);
       --success: #15803d;
       --success-soft: rgba(21, 128, 61, 0.14);
       --danger: #dc2626;
@@ -70,8 +66,6 @@
       --primary: #38bdf8;
       --primary-soft: rgba(56, 189, 248, 0.14);
       --primary-text: #04101d;
-      --modern-touch-bg: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);
-      --modern-touch-shadow: 0 6px 18px rgba(168, 85, 247, 0.32);
       --success: #34d399;
       --success-soft: rgba(52, 211, 153, 0.15);
       --danger: #fb7185;
@@ -572,11 +566,39 @@
       width: 100%;
       box-shadow: 0 3px 10px rgba(0, 122, 255, 0.2);
     }
-    .btn-modern-touch {
-      background: var(--modern-touch-bg);
+    .btn-classic-touch {
+      background: #16a34a;
       color: #ffffff;
       width: 100%;
-      box-shadow: var(--modern-touch-shadow);
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
+    }
+    html.theme-blue .btn-classic-touch,
+    body.theme-blue .btn-classic-touch {
+      background: #15803d;
+      box-shadow: 0 3px 10px rgba(21, 128, 61, 0.25);
+    }
+    html.theme-dark .btn-classic-touch,
+    body.theme-dark .btn-classic-touch {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+      color: #03150e;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+    .btn-modern-touch {
+      background: #007aff;
+      color: #ffffff;
+      width: 100%;
+      box-shadow: 0 3px 10px rgba(0, 122, 255, 0.25);
+    }
+    html.theme-blue .btn-modern-touch,
+    body.theme-blue .btn-modern-touch {
+      background: #0284c7;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+    }
+    html.theme-dark .btn-modern-touch,
+    body.theme-dark .btn-modern-touch {
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+      color: #04101d;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.32);
     }
     .btn-success {
       background: var(--success);
@@ -1477,7 +1499,7 @@
       <details class="author-info">
         <summary>Thông tin tác giả</summary>
         <div class="author-info-body">
-          <div>Tác giả: Trần Ngọc Quang</div>
+          <div>Tác giả: <strong>Trần Ngọc Quang</strong></div>
           <div>Email liên hệ: <a href="mailto:ngocquangtran92@gmail.com">ngocquangtran92@gmail.com</a></div>
           <div class="momo-donate">
             <span>Ủng hộ qua MoMo</span>
@@ -1529,7 +1551,7 @@
       </div>
 
       <div class="btn-stack">
-        <button type="button" class="btn btn-primary" onclick="startTouchTest('classic')">Classic</button>
+        <button type="button" class="btn btn-classic-touch" onclick="startTouchTest('classic')">Classic</button>
         <button type="button" class="btn btn-modern-touch" onclick="startTouchTest('modern')">Hiện Đại</button>
       </div>
       <div class="btn-row">
@@ -3381,7 +3403,7 @@
 
       const overlay = document.getElementById('touchOverlay');
       overlay.style.display = 'block';
-      overlay.style.background = touchMode === 'modern' ? '#f5f3ff' : '#ffffff';
+      overlay.style.background = touchMode === 'modern' ? '#eff6ff' : '#ffffff';
 
       const dim = measureOverlaySize(overlay);
       screenW = dim.width;
@@ -3441,7 +3463,7 @@
 
     function redrawTouchBoard() {
       const isModern = touchMode === 'modern';
-      gridCtx.fillStyle = isModern ? '#f5f3ff' : '#ffffff';
+      gridCtx.fillStyle = isModern ? '#eff6ff' : '#ffffff';
       gridCtx.fillRect(0, 0, screenW, screenH);
 
       if (!isModern) {
@@ -3456,11 +3478,11 @@
         return;
       }
 
-      const fullFill = '#7c3aed';
-      const partialFill = '#ddd6fe';
-      const subHitFill = '#9333ea';
-      const emptyFill = '#ede9fe';
-      const strokeColor = 'rgba(124, 58, 237, 0.35)';
+      const fullFill = '#007aff';
+      const partialFill = '#bfdbfe';
+      const subHitFill = '#2563eb';
+      const emptyFill = '#dbeafe';
+      const strokeColor = 'rgba(0, 122, 255, 0.35)';
       const gap = 2;
 
       for (let i = 0; i < targetBoxes.length; i++) {
