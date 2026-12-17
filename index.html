@@ -4120,6 +4120,45 @@
       }
     });
 
+    // Android PWA chạy toàn màn hình: quay lại từ Home đôi khi bị kẹt dải màu ở chỗ thanh trạng thái.
+    // Tải lại trang sẽ sửa được, nên tự tải lại khi quay về app, CHỈ khi chưa có gì cần giữ
+    // (chưa đánh dấu kết quả, chưa nhập tên máy, không mở bài test hay phiếu kiểm tra).
+    (function autoReloadOnResume() {
+      const isFullscreenApp = window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches;
+      if (!isFullscreenApp) return;
+
+      const MIN_HIDDEN_MS = 1000;   // chỉ tính khi app đã ở nền ít nhất 1 giây
+      const MIN_GAP_MS = 10000;     // chống tải lại liên tục: tối đa 1 lần / 10 giây
+      const GUARD_KEY = 'tuicheck_autoreload_at';
+      let hiddenAt = 0;
+
+      function hasDataToKeep() {
+        if (Object.keys(testResults).some((k) => testResults[k] !== null)) return true;
+        const nameInput = document.getElementById('deviceModelInput');
+        if (nameInput && nameInput.value.trim()) return true;
+        if (document.querySelector('.panel.active')) return true;
+        const modal = document.getElementById('reportModal');
+        if (modal && modal.classList.contains('open')) return true;
+        return false;
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          hiddenAt = Date.now();
+          return;
+        }
+        if (!hiddenAt || Date.now() - hiddenAt < MIN_HIDDEN_MS) return;
+        hiddenAt = 0;
+        if (hasDataToKeep()) return;
+        try {
+          const last = Number(sessionStorage.getItem(GUARD_KEY)) || 0;
+          if (Date.now() - last < MIN_GAP_MS) return;
+          sessionStorage.setItem(GUARD_KEY, String(Date.now()));
+        } catch (e) {}
+        location.reload();
+      });
+    })();
+
     // Đăng ký service worker để app chạy được khi không có mạng (cần HTTPS, mở online ít nhất 1 lần)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
