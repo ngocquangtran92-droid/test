@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ipdiag-v2';
+const CACHE_NAME = 'ipdiag-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -56,7 +56,8 @@ async function networkFirst(e, req) {
     cached = await cache.match('./index.html');
   }
 
-  const network = fetch(req).then((res) => {
+  // cache: 'no-cache' = luôn hỏi lại server xem có bản mới không (host như GitHub Pages hay giữ bản cũ ~10 phút)
+  const network = fetch(req, { cache: 'no-cache' }).then((res) => {
     if (res && res.ok) {
       cache.put(req, res.clone()).catch(() => {});
     }

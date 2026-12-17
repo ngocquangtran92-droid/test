@@ -1359,6 +1359,7 @@
         <button type="button" class="theme-btn" id="themeToggleBtn" onclick="cycleTheme()">🎨 Sáng</button>
       </div>
     </header>
+    <div id="resumeDebug" style="font-size:11px;opacity:.6;text-align:center;margin:-6px 0 8px;"></div>
 
     <div class="pwa-banner" id="pwaBanner">
       💡 Thêm <strong>Tui Check</strong> vào Màn hình chính: Trong Safari hoặc Chrome, bấm <strong>Chia sẻ → Thêm vào Màn hình chính → Thêm</strong>. Sau đó mở Tui Check từ icon trên Màn hình chính. Nếu icon cũ không mở như ứng dụng, hãy xóa icon đó rồi thêm lại.<br>
@@ -4123,36 +4124,64 @@
     // Android PWA: quay lại từ Home đôi khi bị kẹt dải màu ở chỗ thanh trạng thái.
     // Tải lại trang sẽ sửa được, nên mỗi lần thoát ra rồi vào lại app là tự tải lại.
     // LƯU Ý: kết quả chưa lưu sẽ bị xóa mỗi lần như vậy (nhớ sao chép phiếu trước khi rời app).
+    // Dòng chữ nhỏ dưới tiêu đề (#resumeDebug) cho biết tính năng đang BẬT/TẮT và các sự kiện gần nhất
+    // để dễ kiểm tra. Khi đã chạy ổn có thể xóa thẻ #resumeDebug, code vẫn chạy bình thường.
     (function autoReloadOnResume() {
-      if (!isStandalone || !/Android/.test(navigator.userAgent)) return;
-
+      const BUILD = 'b3';
       const MIN_HIDDEN_MS = 300;    // bỏ qua các lần nháy rất ngắn
       const MIN_GAP_MS = 10000;     // chống tải lại liên tục: tối đa 1 lần / 10 giây
       const GUARD_KEY = 'tuicheck_autoreload_at';
+      const el = document.getElementById('resumeDebug');
+      const log = [];
+      let status = 'ON';
       let hiddenAt = 0;
+      const clock = () => new Date().toTimeString().slice(0, 8);
 
-      function reloadOnce() {
+      function say(msg) {
+        if (msg) {
+          log.push(msg);
+          if (log.length > 3) log.shift();
+        }
+        if (el) el.textContent = BUILD + ' · ' + status + (log.length ? ' · ' + log.join(' | ') : '');
+      }
+
+      let lastAuto = '';
+      try {
+        const v = Number(sessionStorage.getItem(GUARD_KEY)) || 0;
+        if (v) lastAuto = new Date(v).toTimeString().slice(0, 8);
+      } catch (e) {}
+
+      if (!isStandalone) { status = 'TẮT (chưa nhận là app đã cài)'; say(); return; }
+      if (!/Android/.test(navigator.userAgent)) { status = 'TẮT (không phải Android)'; say(); return; }
+      if (lastAuto) status = 'ON · đã tự tải lại lúc ' + lastAuto;
+      say();
+
+      function reloadOnce(why) {
         try {
           const last = Number(sessionStorage.getItem(GUARD_KEY)) || 0;
-          if (Date.now() - last < MIN_GAP_MS) return;
+          if (Date.now() - last < MIN_GAP_MS) { say('bỏ qua (mới tải lại <10s)'); return; }
           sessionStorage.setItem(GUARD_KEY, String(Date.now()));
         } catch (e) {}
-        location.reload();
+        say(why + ' → TẢI LẠI');
+        setTimeout(() => location.reload(), 250);
       }
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
           hiddenAt = Date.now();
+          say('ẩn ' + clock());
           return;
         }
-        if (!hiddenAt || Date.now() - hiddenAt < MIN_HIDDEN_MS) return;
+        const away = hiddenAt ? Date.now() - hiddenAt : 0;
+        say('hiện ' + clock() + ' (vắng ' + (away / 1000).toFixed(1) + 's)');
+        if (!hiddenAt || away < MIN_HIDDEN_MS) return;
         hiddenAt = 0;
-        reloadOnce();
+        reloadOnce('hiện lại');
       });
-
-      window.addEventListener('pageshow', (e) => {
-        if (e.persisted) reloadOnce();
-      });
+      document.addEventListener('resume', () => reloadOnce('resume'));
+      window.addEventListener('pageshow', (e) => { if (e.persisted) reloadOnce('pageshow'); });
+      window.addEventListener('blur', () => say('blur ' + clock()));
+      window.addEventListener('focus', () => say('focus ' + clock()));
     })();
 
     // Đăng ký service worker để app chạy được khi không có mạng (cần HTTPS, mở online ít nhất 1 lần)
