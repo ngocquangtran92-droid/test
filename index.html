@@ -3244,7 +3244,7 @@
       }
     }
 
-    // --- 2. Test Cảm ứng ---
+    // --- 2. Test Cảm ứng (Lưới con 3x3 kiểm tra điểm liệt từng phần trong ô) ---
     const gridCanvas = document.getElementById('gridCanvas');
     const gridCtx = gridCanvas.getContext('2d');
     const lineCanvas = document.getElementById('lineCanvas');
@@ -3254,6 +3254,7 @@
     const safeAreaProbe = document.getElementById('safeAreaProbe');
     const activeTouches = {};
     const TOUCH_GAP_MS = 120;
+    const SUB_GRID = 3; // Chia mỗi ô thành 3x3 = 9 vùng con để soi điểm liệt kỹ hơn
 
     let touchMode = 'outline'; // 'outline' | 'blue'
     let customCellSize = 30;
@@ -3290,6 +3291,17 @@
       onSlideCellSize(sizePx);
     }
 
+    function createTouchBox(x, y, w, h) {
+      return {
+        x,
+        y,
+        w,
+        h,
+        subHits: new Array(SUB_GRID * SUB_GRID).fill(false),
+        hit: false
+      };
+    }
+
     function buildTouchBoxes(w, h, size, topOffset = 0, bottomOffset = 0, mode = 'outline') {
       const boxes = [];
       const clampedTop = Math.max(0, Math.min(topOffset, Math.max(0, h - size * 4)));
@@ -3304,19 +3316,19 @@
       if (mode === 'blue') {
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
-            boxes.push({ x: c * boxW, y: clampedTop + r * boxH, w: boxW, h: boxH, hit: false });
+            boxes.push(createTouchBox(c * boxW, clampedTop + r * boxH, boxW, boxH));
           }
         }
         return boxes;
       }
 
       for (let c = 0; c < cols; c++) {
-        boxes.push({ x: c * boxW, y: clampedTop, w: boxW, h: boxH, hit: false });
-        boxes.push({ x: c * boxW, y: clampedTop + (rows - 1) * boxH, w: boxW, h: boxH, hit: false });
+        boxes.push(createTouchBox(c * boxW, clampedTop, boxW, boxH));
+        boxes.push(createTouchBox(c * boxW, clampedTop + (rows - 1) * boxH, boxW, boxH));
       }
       for (let r = 1; r < rows - 1; r++) {
-        boxes.push({ x: 0, y: clampedTop + r * boxH, w: boxW, h: boxH, hit: false });
-        boxes.push({ x: (cols - 1) * boxW, y: clampedTop + r * boxH, w: boxW, h: boxH, hit: false });
+        boxes.push(createTouchBox(0, clampedTop + r * boxH, boxW, boxH));
+        boxes.push(createTouchBox((cols - 1) * boxW, clampedTop + r * boxH, boxW, boxH));
       }
 
       const innerLeft = boxW;
@@ -3336,13 +3348,13 @@
         const y = innerTop + i * diagBoxH;
 
         const x1 = innerLeft + t * travelX;
-        boxes.push({ x: x1, y: y, w: diagBoxW, h: diagBoxH, hit: false });
+        boxes.push(createTouchBox(x1, y, diagBoxW, diagBoxH));
 
         const x2 = innerLeft + (1 - t) * travelX;
         if (Math.abs(x2 - x1) < diagBoxW * 0.85) {
           boxes[boxes.length - 1].x = (x1 + x2) / 2;
         } else {
-          boxes.push({ x: x2, y: y, w: diagBoxW, h: diagBoxH, hit: false });
+          boxes.push(createTouchBox(x2, y, diagBoxW, diagBoxH));
         }
       }
 
@@ -3421,12 +3433,23 @@
       ctx.closePath();
     }
 
+    function getBoxHitCount(b) {
+      if (b.hit) return SUB_GRID * SUB_GRID;
+      let count = 0;
+      for (let i = 0; i < b.subHits.length; i++) {
+        if (b.subHits[i]) count++;
+      }
+      return count;
+    }
+
     function redrawTouchBoard() {
       const isBlue = touchMode === 'blue';
       gridCtx.fillStyle = isBlue ? '#eff6ff' : '#ffffff';
       gridCtx.fillRect(0, 0, screenW, screenH);
 
-      const hitFill = isBlue ? '#2563eb' : '#00ff00';
+      const fullFill = isBlue ? '#2563eb' : '#00ff00';
+      const partialFill = isBlue ? '#93c5fd' : '#fef08a';
+      const subHitFill = isBlue ? '#3b82f6' : '#4ade80';
       const emptyFill = isBlue ? '#dbeafe' : '#ffffff';
       const strokeColor = isBlue ? 'rgba(37, 99, 235, 0.35)' : 'rgba(0, 0, 0, 0.45)';
       const gap = 2;
@@ -3438,14 +3461,57 @@
         const gw = Math.max(2, b.w - gap * 2);
         const gh = Math.max(2, b.h - gap * 2);
         const radius = Math.min(5, gw / 3, gh / 3);
+        const subCount = getBoxHitCount(b);
+        const totalSubs = SUB_GRID * SUB_GRID;
 
         drawRoundedRect(gridCtx, gx, gy, gw, gh, radius);
-        gridCtx.fillStyle = b.hit ? hitFill : emptyFill;
+        if (b.hit || subCount >= totalSubs) {
+          gridCtx.fillStyle = fullFill;
+        } else if (subCount > 0) {
+          gridCtx.fillStyle = partialFill;
+        } else {
+          gridCtx.fillStyle = emptyFill;
+        }
         gridCtx.fill();
+
+        if (!b.hit && subCount > 0 && subCount < totalSubs) {
+          const sw = gw / SUB_GRID;
+          const sh = gh / SUB_GRID;
+          gridCtx.fillStyle = subHitFill;
+          for (let sr = 0; sr < SUB_GRID; sr++) {
+            for (let sc = 0; sc < SUB_GRID; sc++) {
+              if (b.subHits[sr * SUB_GRID + sc]) {
+                gridCtx.fillRect(gx + sc * sw + 0.5, gy + sr * sh + 0.5, Math.max(1, sw - 1), Math.max(1, sh - 1));
+              }
+            }
+          }
+          drawRoundedRect(gridCtx, gx, gy, gw, gh, radius);
+        }
+
         gridCtx.strokeStyle = strokeColor;
         gridCtx.lineWidth = 1;
         gridCtx.stroke();
       }
+    }
+
+    function finalizeBoxIfComplete(b) {
+      if (b.hit) return;
+      for (let i = 0; i < b.subHits.length; i++) {
+        if (!b.subHits[i]) return;
+      }
+      b.hit = true;
+    }
+
+    function markSubCellAt(b, x, y) {
+      if (b.hit) return false;
+      if (x < b.x || x > b.x + b.w || y < b.y || y > b.y + b.h) return false;
+      const sc = Math.max(0, Math.min(SUB_GRID - 1, Math.floor(((x - b.x) / Math.max(1, b.w)) * SUB_GRID)));
+      const sr = Math.max(0, Math.min(SUB_GRID - 1, Math.floor(((y - b.y) / Math.max(1, b.h)) * SUB_GRID)));
+      const idx = sr * SUB_GRID + sc;
+      if (b.subHits[idx]) return false;
+      b.subHits[idx] = true;
+      finalizeBoxIfComplete(b);
+      return true;
     }
 
     function markCellAt(x, y) {
@@ -3453,8 +3519,7 @@
       for (let i = 0; i < targetBoxes.length; i++) {
         const b = targetBoxes[i];
         if (!b.hit && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
-          b.hit = true;
-          changed = true;
+          if (markSubCellAt(b, x, y)) changed = true;
         }
       }
       return changed;
@@ -3484,12 +3549,13 @@
 
     function markSegment(x1, y1, x2, y2) {
       let changed = false;
-      for (let i = 0; i < targetBoxes.length; i++) {
-        const b = targetBoxes[i];
-        if (!b.hit && segmentHitsBox(x1, y1, x2, y2, b)) {
-          b.hit = true;
-          changed = true;
-        }
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      const steps = Math.max(1, Math.ceil(dist / 4));
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const px = x1 + (x2 - x1) * t;
+        const py = y1 + (y2 - y1) * t;
+        if (markCellAt(px, py)) changed = true;
       }
       return changed;
     }
@@ -3508,11 +3574,13 @@
     }
 
     function updateTouchHUD() {
-      let filled = 0;
+      const subsPerBox = SUB_GRID * SUB_GRID;
+      let hitUnits = 0;
       for (let i = 0; i < targetBoxes.length; i++) {
-        if (targetBoxes[i].hit) filled++;
+        hitUnits += getBoxHitCount(targetBoxes[i]);
       }
-      const pct = targetBoxes.length > 0 ? Math.round((filled / targetBoxes.length) * 100) : 0;
+      const totalUnits = targetBoxes.length * subsPerBox;
+      const pct = totalUnits > 0 ? Math.round((hitUnits / totalUnits) * 100) : 0;
       touchStats.textContent = `${pct}% | ${currentFingers} ngón`;
       if (pct >= 100 && touchMode === 'blue') {
         checkBlueTouchCompleted();
