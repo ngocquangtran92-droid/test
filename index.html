@@ -1496,7 +1496,7 @@
           </div>
           <div class="card-body">
             <div class="card-title" data-i18n="cardCpuTitle">Test CPU / GPU & Ép tải</div>
-            <div class="card-desc" id="cpuCardDesc" data-i18n="cardCpuDesc">Đo CPU đa nhân, GPU 3D WebGL & ép tải 100% kiểm tra sập nguồn</div>
+            <div class="card-desc" id="cpuCardDesc" data-i18n="cardCpuDesc">Đo CPU đa nhân, GPU WebGL & ép tải kiểm tra sập nguồn</div>
           </div>
           <span class="status-dot" id="badge-cpu">Chưa test</span>
         </button>
@@ -1741,7 +1741,7 @@
           <div class="cpu-score-sub" id="cpuThreadsLbl">Toàn bộ nhân</div>
         </div>
         <div class="cpu-score-box">
-          <div class="cpu-score-lbl" data-i18n="gpuFpsLbl">Đồ họa GPU 3D</div>
+          <div class="cpu-score-lbl" data-i18n="gpuFpsLbl">Đồ họa GPU (WebGL)</div>
           <div class="cpu-score-val" id="gpuFpsVal">-</div>
           <div class="cpu-score-sub" id="gpuRenderSub">WebGL FPS</div>
         </div>
@@ -1752,12 +1752,12 @@
         </div>
       </div>
 
-      <p class="note" data-i18n="cpuFpsNote">Lưu ý: FPS là số khung hình ứng dụng dựng được mỗi giây trong bài test GPU; không phải tần số quét vật lý của màn hình (Hz).</p>
+      <p class="note" data-i18n="cpuFpsNote">Lưu ý: điểm GPU là mức tải cao nhất mà máy còn giữ được gần đủ tần số quét (60/120 Hz). Chỉ dùng để so sánh cùng đời máy hoặc trước/sau khi sửa, không so giữa các trình duyệt khác nhau.</p>
 
       <div class="gpu-stage">
         <canvas id="gpuWebglCanvas" width="380" height="132"></canvas>
         <div class="gpu-hud-badge">
-          <span class="gpu-pill" id="gpuBadgeLeft">WebGL 3D: Chờ chạy</span>
+          <span class="gpu-pill" id="gpuBadgeLeft">GPU: chờ chạy</span>
           <span class="gpu-pill" id="gpuBadgeRight">0 FPS</span>
         </div>
       </div>
@@ -1769,17 +1769,17 @@
         </div>
         <canvas id="cpuChartCanvas" width="380" height="92"></canvas>
         <p class="note" id="cpuStatusText" style="margin-top:8px;" data-i18n-html="cpuStatusDefaultHtml">
-          • <strong>Chấm điểm nhanh (5s):</strong> Đo CPU đơn/đa nhân + tốc độ khung hình GPU 3D.<br/>
-          • <strong>Ép tải CPU+GPU (30s):</strong> Đẩy toàn bộ nhân CPU & GPU 3D lên 100% cùng lúc để test sập nguồn, reset do pin sụt áp hay quá nhiệt mainboard.
+          • <strong>Chấm điểm (~15s):</strong> Đo CPU đơn/đa nhân (5s), rồi tăng tải GPU dần để tìm mức cao nhất còn giữ được tần số quét.<br/>
+          • <strong>Ép tải CPU+GPU (30s):</strong> Chạy toàn bộ nhân CPU và giữ GPU ở mức tải cao nhất vừa dò được, để test sập nguồn, reset do pin sụt áp hay quá nhiệt mainboard.
         </p>
       </div>
 
       <div class="btn-row" style="margin-top:0;">
-        <button type="button" class="btn btn-primary" id="btnCpuBench" style="flex:1;" data-i18n="btnCpuBench" onclick="startCpuRun('bench')">⚡ Chấm điểm (5s)</button>
+        <button type="button" class="btn btn-primary" id="btnCpuBench" style="flex:1;" data-i18n="btnCpuBench" onclick="startCpuRun('bench')">⚡ Chấm điểm (~15s)</button>
         <button type="button" class="btn btn-rec" id="btnCpuStress" style="flex:1;" data-i18n="btnCpuStress" onclick="startCpuRun('stress')">🔥 Ép tải CPU+GPU (30s)</button>
       </div>
       <div class="btn-row" style="margin-top:8px;">
-        <button type="button" class="btn btn-play-rec" id="btnGpuToggle" onclick="toggleGpuOnly()">🎮 Test riêng GPU 3D</button>
+        <button type="button" class="btn btn-play-rec" id="btnGpuToggle" onclick="toggleGpuOnly()">🎮 Test riêng GPU</button>
         <button type="button" class="btn btn-ghost" id="btnCpuStop" style="flex:1; color:var(--danger); display:none;" data-i18n="btnStop" onclick="stopAllSocTests()">⏹️ Dừng</button>
       </div>
 
@@ -1919,7 +1919,7 @@
         cardGyroTitle: 'Cảm biến xoay & Lắc',
         cardGyroDesc: 'Con quay hồi chuyển 3 trục',
         cardCpuTitle: 'Test CPU / GPU & Ép tải',
-        cardCpuDesc: 'Đo CPU đa nhân, GPU 3D WebGL & ép tải 100% kiểm tra sập nguồn',
+        cardCpuDesc: 'Đo CPU đa nhân, GPU WebGL & ép tải kiểm tra sập nguồn',
         cardNetTitle: 'Test Mạng Wi-Fi & 4G',
         cardNetDesc: 'Đo Ping, Jitter, tốc độ Tải xuống (Download) & Tải lên (Upload)',
         btnReload: 'Tải lại trang',
@@ -2006,21 +2006,20 @@
         cpuSingleSub: '1 luồng',
         cpuMultiLbl: 'CPU Đa nhân',
         cpuThreadsSuffix: 'nhân logic',
-        gpuFpsLbl: 'Đồ họa GPU 3D',
+        gpuFpsLbl: 'Đồ họa GPU (WebGL)',
         cpuStabLbl: 'Ổn định tải SoC',
         cpuRatioSub: 'Hệ số nhân',
-        cpuFpsNote: 'Lưu ý: FPS là số khung hình ứng dụng dựng được mỗi giây trong bài test GPU; không phải tần số quét vật lý của màn hình (Hz).',
-        gpuBadgeWait: 'WebGL 3D: Chờ chạy',
-        gpuBadgeRun: 'WebGL 3D: 6.000 tam giác',
+        cpuFpsNote: 'Lưu ý: điểm GPU là mức tải cao nhất mà máy còn giữ được gần đủ tần số quét (60/120 Hz). Chỉ dùng để so sánh cùng đời máy hoặc trước/sau khi sửa, không so giữa các trình duyệt khác nhau.',
+        gpuBadgeWait: 'GPU: chờ chạy',
         cpuChartTitle: 'Biểu đồ xung nhịp & độ ổn định',
         cpuChartPlaceholder: 'Bấm "Chấm điểm" hoặc "Ép tải CPU+GPU" để vẽ biểu đồ',
         readyText: 'Sẵn sàng',
         doneText: 'Hoàn tất ✓',
-        cpuStatusDefaultHtml: '• <strong>Chấm điểm nhanh (5s):</strong> Đo CPU đơn/đa nhân + tốc độ khung hình GPU 3D.<br/>• <strong>Ép tải CPU+GPU (30s):</strong> Đẩy toàn bộ nhân CPU & GPU 3D lên 100% cùng lúc để test sập nguồn, reset do pin sụt áp hay quá nhiệt mainboard.',
-        btnCpuBench: '⚡ Chấm điểm (5s)',
+        cpuStatusDefaultHtml: '• <strong>Chấm điểm (~15s):</strong> Đo CPU đơn/đa nhân (5s), rồi tăng tải GPU dần để tìm mức cao nhất còn giữ được tần số quét.<br/>• <strong>Ép tải CPU+GPU (30s):</strong> Chạy toàn bộ nhân CPU và giữ GPU ở mức tải cao nhất vừa dò được, để test sập nguồn, reset do pin sụt áp hay quá nhiệt mainboard.',
+        btnCpuBench: '⚡ Chấm điểm (~15s)',
         btnCpuStress: '🔥 Ép tải CPU+GPU (30s)',
-        btnGpuStart: '🎮 Test riêng GPU 3D',
-        btnGpuStop: '⏹️ Dừng GPU 3D',
+        btnGpuStart: '🎮 Test riêng GPU',
+        btnGpuStop: '⏹️ Dừng GPU',
         btnStop: '⏹️ Dừng',
         panelNetTitle: '8. Test Mạng Wi-Fi & 4G',
         netPingLbl: 'Độ trễ Ping',
@@ -2081,7 +2080,7 @@
         cardGyroTitle: 'Gyroscope & Motion',
         cardGyroDesc: '3-axis orientation sensor',
         cardCpuTitle: 'CPU / GPU & Stress Test',
-        cardCpuDesc: 'Multi-core CPU, WebGL 3D GPU & 100% power stability test',
+        cardCpuDesc: 'Multi-core CPU, WebGL GPU & stress test for power drops',
         cardNetTitle: 'Wi-Fi & 4G Network Test',
         cardNetDesc: 'Measure Ping, Jitter, Download & Upload speeds',
         btnReload: 'Reload Page',
@@ -2168,21 +2167,20 @@
         cpuSingleSub: '1 thread',
         cpuMultiLbl: 'CPU Multi-Core',
         cpuThreadsSuffix: 'logical cores',
-        gpuFpsLbl: 'GPU 3D Graphics',
+        gpuFpsLbl: 'GPU (WebGL)',
         cpuStabLbl: 'SoC Stability',
         cpuRatioSub: 'Scaling ratio',
-        cpuFpsNote: 'Note: FPS reflects frames rendered by the GPU benchmark per second, not the physical screen refresh rate (Hz).',
-        gpuBadgeWait: 'WebGL 3D: Idle',
-        gpuBadgeRun: 'WebGL 3D: 6,000 tris',
+        cpuFpsNote: 'Note: the GPU level is the highest load the device can still run at close to its refresh rate (60/120 Hz). Compare only on the same model or before/after a repair, not across different browsers.',
+        gpuBadgeWait: 'GPU: idle',
         cpuChartTitle: 'Performance & Stability Chart',
         cpuChartPlaceholder: 'Tap "Benchmark" or "Stress CPU+GPU" to plot',
         readyText: 'Ready',
         doneText: 'Done ✓',
-        cpuStatusDefaultHtml: '• <strong>Benchmark (5s):</strong> Measures single/multi-core CPU & WebGL 3D FPS.<br/>• <strong>Stress CPU+GPU (30s):</strong> Pushes all CPU cores & GPU to 100% to check battery drop, thermal throttling, or resets.',
-        btnCpuBench: '⚡ Benchmark (5s)',
+        cpuStatusDefaultHtml: '• <strong>Benchmark (~15s):</strong> Measures single/multi-core CPU (5s), then raises the GPU load step by step to find the highest level that still holds the refresh rate.<br/>• <strong>Stress CPU+GPU (30s):</strong> Runs all CPU cores and holds the GPU at the peak load just found, to check battery drop, thermal throttling, or resets.',
+        btnCpuBench: '⚡ Benchmark (~15s)',
         btnCpuStress: '🔥 Stress CPU+GPU (30s)',
-        btnGpuStart: '🎮 GPU 3D Only',
-        btnGpuStop: '⏹️ Stop GPU 3D',
+        btnGpuStart: '🎮 GPU Only',
+        btnGpuStop: '⏹️ Stop GPU',
         btnStop: '⏹️ Stop',
         panelNetTitle: '8. Wi-Fi & 4G Speed Test',
         netPingLbl: 'Ping Latency',
@@ -2301,8 +2299,7 @@
       const netStep = document.getElementById('netStepText');
       if (netStep && !netState.running && netState.pingMs === null) netStep.textContent = tr('readyText');
 
-      const gpuLeft = document.getElementById('gpuBadgeLeft');
-      if (gpuLeft && !gpuState.running && gpuState.avgFps === 0) gpuLeft.textContent = tr('gpuBadgeWait');
+      updateGpuUi();
 
       onSlideCellSize(customCellSize);
       updateTouchHUD();
@@ -2419,58 +2416,195 @@
       stabilityPct: null
     };
 
+    const GPU_RES_W = 768;
+    const GPU_RES_H = 267;
+    const GPU_MAX_LOAD = 200;
+    const GPU_WIN_MS = 400;
+    const GPU_PASS_RATIO = 0.93;
+
     const gpuState = {
       running: false,
       rafId: null,
       gl: null,
       program: null,
-      vertexCount: 0,
-      uAngleLoc: null,
+      canvas: null,
       uTimeLoc: null,
-      angle: 0,
-      lastFpsTime: 0,
-      frameCounter: 0,
+      uPassLoc: null,
+      listeners: false,
+      phase: 'idle',
+      load: 1,
+      held: 0,
+      lo: 0,
+      hi: 0,
+      refineLeft: 0,
+      fail: 0,
+      refreshHz: 0,
+      targetFps: 0,
+      calibDts: [],
+      lastFrameTs: 0,
+      skip: 0,
+      winStart: 0,
+      winFrames: 0,
       currentFps: 0,
-      fpsSamples: [],
-      avgFps: 0
+      holdSamples: [],
+      score: 0,
+      hasResult: false,
+      capped: false,
+      stabilityPct: null,
+      lost: false,
+      error: '',
+      stopAfterRamp: false,
+      onDone: null
     };
 
+    function gpuLevelText() {
+      return `${currentLang === 'en' ? 'lvl' : 'mức'} ${gpuState.score}${gpuState.capped ? '+' : ''} @${gpuState.refreshHz}Hz`;
+    }
+
+    function gpuCalcStability() {
+      const s = gpuState.holdSamples.slice(2);
+      if (s.length < 8 || !gpuState.targetFps) return null;
+      const k = Math.min(10, Math.floor(s.length / 2));
+      const last = s.slice(-k).reduce((a, b) => a + b, 0) / k;
+      return Math.max(0, Math.min(100, Math.round((last / gpuState.targetFps) * 100)));
+    }
+
+    function updateGpuUi() {
+      const g = gpuState;
+      const en = currentLang === 'en';
+      const left = document.getElementById('gpuBadgeLeft');
+      const right = document.getElementById('gpuBadgeRight');
+      const val = document.getElementById('gpuFpsVal');
+      const sub = document.getElementById('gpuRenderSub');
+      if (!left || !right || !val || !sub) return;
+
+      const LVL = en ? 'Lvl' : 'Mức';
+      const lvlStr = (n) => `${LVL} ${n}${g.capped ? '+' : ''}`;
+      let l = tr('gpuBadgeWait');
+      let v = '-';
+      let s = 'WebGL';
+
+      if (g.error === 'nosupport') {
+        l = en ? 'WebGL not supported' : 'WebGL không hỗ trợ';
+      } else if (g.error === 'shader') {
+        l = en ? 'WebGL shader error' : 'Lỗi shader WebGL';
+      } else if (g.error === 'lost' || g.lost) {
+        l = en ? 'WebGL context lost' : 'Mất WebGL context';
+        s = en ? 'Reopen the test' : 'Mở lại bài test';
+      } else if (g.running) {
+        const hz = g.refreshHz ? `${g.refreshHz} Hz` : '';
+        if (g.phase === 'calib') {
+          l = en ? 'GPU: reading refresh rate…' : 'GPU: đo tần số quét…';
+        } else if (g.phase === 'hold') {
+          const st = gpuCalcStability();
+          l = en ? `GPU: holding load ${g.load}` : `GPU: giữ tải ${g.load}`;
+          v = lvlStr(g.score);
+          s = st !== null ? `${hz} · ${st}%` : hz;
+        } else {
+          l = en ? `GPU: probing load ${g.load}` : `GPU: dò tải ${g.load}`;
+          v = g.held ? lvlStr(g.held) : '…';
+          s = `${en ? 'Probing' : 'Đang dò'} · ${hz}`;
+        }
+      } else if (g.hasResult) {
+        if (g.score === 0) {
+          l = en ? 'GPU: cannot hold min load' : 'GPU: không giữ nổi tải tối thiểu';
+          v = `${LVL} 0`;
+          s = `${g.refreshHz} Hz`;
+        } else {
+          l = `GPU: ${gpuLevelText()}`;
+          v = lvlStr(g.score);
+          s = g.stabilityPct !== null ? `${g.refreshHz} Hz · ${g.stabilityPct}%` : `${g.refreshHz} Hz`;
+        }
+      }
+
+      left.textContent = l;
+      right.textContent = `${g.currentFps || 0} FPS`;
+      val.textContent = v;
+      sub.textContent = s;
+    }
+
+    function resetGpuResult() {
+      const g = gpuState;
+      g.score = 0;
+      g.held = 0;
+      g.hasResult = false;
+      g.capped = false;
+      g.stabilityPct = null;
+      g.currentFps = 0;
+      g.refreshHz = 0;
+      g.targetFps = 0;
+      g.holdSamples = [];
+      g.error = '';
+      updateGpuUi();
+    }
+
     function initGpuEngine() {
-      if (gpuState.gl && gpuState.program) return true;
       const canvas = document.getElementById('gpuWebglCanvas');
       if (!canvas) return false;
-      const gl = canvas.getContext('webgl', { antialias: false, powerPreference: 'high-performance' })
-              || canvas.getContext('experimental-webgl');
+      const g = gpuState;
+      g.canvas = canvas;
+
+      if (!g.listeners) {
+        g.listeners = true;
+        canvas.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault();
+          g.lost = true;
+          g.program = null;
+          if (g.running) abortGpu('lost');
+          else updateGpuUi();
+        });
+        canvas.addEventListener('webglcontextrestored', () => {
+          g.lost = false;
+          g.program = null;
+          g.error = '';
+          updateGpuUi();
+        });
+      }
+
+      if (g.gl && g.program && !g.gl.isContextLost()) return true;
+
+      canvas.width = GPU_RES_W;
+      canvas.height = GPU_RES_H;
+      const gl = g.gl || canvas.getContext('webgl', {
+        antialias: false,
+        alpha: false,
+        depth: false,
+        stencil: false,
+        powerPreference: 'high-performance'
+      }) || canvas.getContext('experimental-webgl');
       if (!gl) {
-        document.getElementById('gpuBadgeLeft').textContent = currentLang === 'en' ? 'WebGL not supported' : 'WebGL không hỗ trợ';
+        g.error = 'nosupport';
+        updateGpuUi();
+        return false;
+      }
+      if (gl.isContextLost()) {
+        g.gl = gl;
+        g.error = 'lost';
+        g.lost = true;
+        updateGpuUi();
         return false;
       }
 
-      const vsSrc = `
-        attribute vec3 aPos;
-        attribute vec3 aCol;
-        uniform float uAngle;
-        uniform float uTime;
-        varying vec3 vCol;
-        void main() {
-          float c = cos(uAngle + aPos.z * 2.2);
-          float s = sin(uAngle + aPos.z * 2.2);
-          vec3 p = aPos;
-          p.xy = mat2(c, -s, s, c) * p.xy;
-          float wave = sin(uTime * 3.0 + p.x * 6.0 + p.y * 6.0) * 0.08;
-          p.z += wave;
-          float zScale = 1.0 / (1.8 + p.z);
-          gl_Position = vec4(p.x * zScale * 0.65, p.y * zScale * 1.45, p.z * 0.5, 1.0);
-          gl_PointSize = max(1.5, 4.0 * zScale);
-          vCol = aCol * (0.75 + 0.35 * sin(uTime * 2.0 + aPos.z * 5.0));
-        }
-      `;
-
+      const vsSrc = 'attribute vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }';
       const fsSrc = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+        precision highp float;
+        #else
         precision mediump float;
-        varying vec3 vCol;
+        #endif
+        uniform vec2 uRes;
+        uniform float uTime;
+        uniform float uPass;
         void main() {
-          gl_FragColor = vec4(vCol, 0.92);
+          vec2 p = (gl_FragCoord.xy / uRes - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 3.0;
+          vec2 q = p;
+          float a = uPass * 0.37;
+          for (int i = 0; i < 64; i++) {
+            q = vec2(sin(q.y * 1.7 + uTime * 0.3 + a), cos(q.x * 1.3 - uTime * 0.2 - a)) * 1.2 + p * 0.15;
+            a += 0.5 + 0.5 * sin(dot(q, q) + float(i) * 0.05);
+          }
+          float v = fract(a * 0.02);
+          gl_FragColor = vec4(0.5 + 0.5 * sin(6.2831 * (v + vec3(0.0, 0.33, 0.67))), 0.6);
         }
       `;
 
@@ -2479,6 +2613,7 @@
         gl.shaderSource(sh, src);
         gl.compileShader(sh);
         if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          try { console.warn(gl.getShaderInfoLog(sh)); } catch (e) {}
           gl.deleteShader(sh);
           return null;
         }
@@ -2487,140 +2622,251 @@
 
       const vs = compileShader(gl.VERTEX_SHADER, vsSrc);
       const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
-      if (!vs || !fs) return false;
-
-      const prog = gl.createProgram();
-      gl.attachShader(prog, vs);
-      gl.attachShader(prog, fs);
-      gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
-
-      const triCount = 6000;
-      const vertsPerTri = 3;
-      const totalVerts = triCount * vertsPerTri;
-      const data = new Float32Array(totalVerts * 6);
-
-      let ptr = 0;
-      for (let t = 0; t < triCount; t++) {
-        const layer = (t / triCount) * 2 - 1;
-        const baseAngle = t * 0.37;
-        const radius = 0.25 + ((t * 17) % 100) / 110;
-        const cx = Math.cos(baseAngle) * radius;
-        const cy = Math.sin(baseAngle) * radius;
-        const size = 0.055;
-
-        const r = 0.2 + 0.8 * ((t * 13) % 100) / 100;
-        const g = 0.45 + 0.55 * ((t * 29) % 100) / 100;
-        const b = 0.75 + 0.25 * ((t * 43) % 100) / 100;
-
-        for (let v = 0; v < 3; v++) {
-          const va = baseAngle + (v * Math.PI * 2) / 3;
-          data[ptr++] = cx + Math.cos(va) * size;
-          data[ptr++] = cy + Math.sin(va) * size;
-          data[ptr++] = layer;
-          data[ptr++] = r;
-          data[ptr++] = g;
-          data[ptr++] = b;
-        }
+      const prog = vs && fs ? gl.createProgram() : null;
+      if (prog) {
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+      }
+      if (!prog || !gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        g.gl = gl;
+        g.error = 'shader';
+        updateGpuUi();
+        return false;
       }
 
       const buf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-
-      const stride = 6 * 4;
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       const aPos = gl.getAttribLocation(prog, 'aPos');
-      const aCol = gl.getAttribLocation(prog, 'aCol');
       gl.enableVertexAttribArray(aPos);
-      gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, stride, 0);
-      gl.enableVertexAttribArray(aCol);
-      gl.vertexAttribPointer(aCol, 3, gl.FLOAT, false, stride, 3 * 4);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
       gl.useProgram(prog);
-      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.clearColor(0, 0, 0, 1);
+      gl.uniform2f(gl.getUniformLocation(prog, 'uRes'), GPU_RES_W, GPU_RES_H);
 
-      gpuState.gl = gl;
-      gpuState.program = prog;
-      gpuState.vertexCount = totalVerts;
-      gpuState.uAngleLoc = gl.getUniformLocation(prog, 'uAngle');
-      gpuState.uTimeLoc = gl.getUniformLocation(prog, 'uTime');
+      g.gl = gl;
+      g.program = prog;
+      g.uTimeLoc = gl.getUniformLocation(prog, 'uTime');
+      g.uPassLoc = gl.getUniformLocation(prog, 'uPass');
+      g.error = '';
+      g.lost = false;
       return true;
     }
 
-    function startGpuStressLoop() {
-      if (gpuState.running) return;
+    function startGpuStressLoop(opts) {
+      const g = gpuState;
+      if (g.running) return;
       if (!initGpuEngine()) return;
+      opts = opts || {};
 
-      gpuState.running = true;
-      gpuState.lastFpsTime = performance.now();
-      gpuState.frameCounter = 0;
-      gpuState.fpsSamples = [];
+      g.running = true;
+      g.stopAfterRamp = !!opts.stopAfterRamp;
+      g.onDone = opts.onDone || null;
+      g.phase = 'calib';
+      g.load = 1;
+      g.held = 0;
+      g.lo = 0;
+      g.hi = 0;
+      g.fail = 0;
+      g.score = 0;
+      g.hasResult = false;
+      g.capped = false;
+      g.stabilityPct = null;
+      g.refreshHz = 0;
+      g.targetFps = 0;
+      g.calibDts = [];
+      g.lastFrameTs = 0;
+      g.skip = 0;
+      g.winStart = 0;
+      g.winFrames = 0;
+      g.currentFps = 0;
+      g.holdSamples = [];
+      g.error = '';
 
       const btnGpu = document.getElementById('btnGpuToggle');
       if (btnGpu) {
         btnGpu.classList.add('playing');
         btnGpu.textContent = tr('btnGpuStop');
       }
-      document.getElementById('gpuBadgeLeft').textContent = tr('gpuBadgeRun');
+      updateGpuUi();
+      g.rafId = requestAnimationFrame(gpuFrame);
+    }
 
-      function renderLoop(now) {
-        if (!gpuState.running) return;
-        const gl = gpuState.gl;
-        gpuState.angle += 0.025;
-        gpuState.frameCounter++;
+    function gpuFinishCalib() {
+      const g = gpuState;
+      const dts = g.calibDts.slice(5).sort((a, b) => a - b);
+      const median = dts[Math.floor(dts.length / 2)] || 16.7;
+      const hz = 1000 / median;
+      g.refreshHz = [30, 60, 90, 120, 144].reduce((best, c) => (Math.abs(c - hz) < Math.abs(best - hz) ? c : best));
+      g.targetFps = g.refreshHz;
+      g.phase = 'ramp';
+      g.load = 1;
+      g.skip = 3;
+      g.fail = 0;
+      updateGpuUi();
+    }
 
-        gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
-        gl.clearColor(0.04, 0.06, 0.11, 1.0);
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    function gpuEndRamp(capped) {
+      const g = gpuState;
+      g.score = g.held;
+      g.capped = !!capped && g.held >= GPU_MAX_LOAD;
+      g.hasResult = true;
+      if (g.stopAfterRamp) {
+        const cb = g.onDone;
+        g.phase = 'done';
+        stopGpuStressLoop();
+        if (cb) cb();
+        return;
+      }
+      g.phase = 'hold';
+      g.load = Math.max(1, Math.floor(Math.max(g.held, 1) * 0.9));
+      g.skip = 3;
+      g.fail = 0;
+      g.holdSamples = [];
+      updateGpuUi();
+    }
 
-        gl.uniform1f(gpuState.uAngleLoc, gpuState.angle);
-        gl.uniform1f(gpuState.uTimeLoc, now * 0.001);
-        gl.drawArrays(gl.TRIANGLES, 0, gpuState.vertexCount);
+    function gpuWindow(fps) {
+      const g = gpuState;
+      g.currentFps = Math.round(fps);
+      const ok = fps >= g.targetFps * GPU_PASS_RATIO;
 
-        const dt = now - gpuState.lastFpsTime;
-        if (dt >= 500) {
-          const fps = Math.round((gpuState.frameCounter * 1000) / dt);
-          gpuState.currentFps = fps;
-          gpuState.fpsSamples.push(fps);
-          const sum = gpuState.fpsSamples.reduce((a, b) => a + b, 0);
-          gpuState.avgFps = Math.round(sum / gpuState.fpsSamples.length);
-
-          document.getElementById('gpuBadgeRight').textContent = `${fps} FPS`;
-          document.getElementById('gpuFpsVal').textContent = `${gpuState.avgFps} FPS`;
-          document.getElementById('gpuRenderSub').textContent = currentLang === 'en' ? `Now: ${fps} FPS` : `Hiện tại: ${fps} FPS`;
-
-          gpuState.frameCounter = 0;
-          gpuState.lastFpsTime = now;
+      if (g.phase === 'ramp') {
+        if (ok) {
+          g.held = g.load;
+          g.fail = 0;
+          if (g.load >= GPU_MAX_LOAD) { gpuEndRamp(true); return; }
+          g.load = Math.min(GPU_MAX_LOAD, g.load < 4 ? g.load * 2 : Math.ceil(g.load * 1.5));
+          g.skip = 3;
+        } else {
+          g.fail++;
+          if (g.fail >= 2) {
+            g.lo = g.held;
+            g.hi = g.load;
+            if (g.lo > 0 && g.hi - g.lo > 1) {
+              g.phase = 'refine';
+              g.refineLeft = 4;
+              g.load = Math.round((g.lo + g.hi) / 2);
+              g.skip = 3;
+              g.fail = 0;
+            } else {
+              gpuEndRamp(false);
+              return;
+            }
+          } else {
+            g.skip = 2;
+          }
         }
+      } else if (g.phase === 'refine') {
+        if (ok) { g.lo = g.load; g.held = g.load; } else { g.hi = g.load; }
+        g.refineLeft--;
+        const mid = Math.round((g.lo + g.hi) / 2);
+        if (g.refineLeft <= 0 || mid <= g.lo || mid >= g.hi) {
+          g.held = g.lo;
+          gpuEndRamp(false);
+          return;
+        }
+        g.load = mid;
+        g.skip = 3;
+      } else if (g.phase === 'hold') {
+        g.holdSamples.push(fps);
+      }
+      updateGpuUi();
+    }
 
-        gpuState.rafId = requestAnimationFrame(renderLoop);
+    function gpuFrame(now) {
+      const g = gpuState;
+      if (!g.running) return;
+      const gl = g.gl;
+      if (gl.isContextLost()) { abortGpu('lost'); return; }
+
+      const calib = g.phase === 'calib';
+      if (calib) gl.viewport(0, 0, 64, 22);
+      else gl.viewport(0, 0, GPU_RES_W, GPU_RES_H);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(g.uTimeLoc, now * 0.001);
+      const passes = calib ? 1 : g.load;
+      for (let k = 0; k < passes; k++) {
+        gl.uniform1f(g.uPassLoc, k);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
 
-      gpuState.rafId = requestAnimationFrame(renderLoop);
+      if (calib) {
+        if (g.lastFrameTs) g.calibDts.push(now - g.lastFrameTs);
+        g.lastFrameTs = now;
+        if (g.calibDts.length >= 40) {
+          gpuFinishCalib();
+          g.winStart = now;
+          g.winFrames = 0;
+        }
+      } else if (g.skip > 0) {
+        g.skip--;
+        g.winStart = now;
+        g.winFrames = 0;
+      } else {
+        g.winFrames++;
+        const dt = now - g.winStart;
+        if (dt >= GPU_WIN_MS) {
+          const fps = (g.winFrames * 1000) / dt;
+          g.winStart = now;
+          g.winFrames = 0;
+          gpuWindow(fps);
+          if (!g.running) return;
+        }
+      }
+      g.rafId = requestAnimationFrame(gpuFrame);
+    }
+
+    function abortGpu(reason) {
+      const g = gpuState;
+      const cb = g.onDone;
+      g.onDone = null;
+      g.error = reason;
+      g.score = 0;
+      g.hasResult = false;
+      stopGpuStressLoop();
+      if (cb) cb();
     }
 
     function stopGpuStressLoop() {
-      gpuState.running = false;
-      if (gpuState.rafId) {
-        cancelAnimationFrame(gpuState.rafId);
-        gpuState.rafId = null;
+      const g = gpuState;
+      const wasRunning = g.running;
+      g.running = false;
+      if (g.rafId) {
+        cancelAnimationFrame(g.rafId);
+        g.rafId = null;
       }
+      if (wasRunning) {
+        if (g.phase === 'calib' || g.phase === 'ramp' || g.phase === 'refine') {
+          g.score = 0;
+          g.hasResult = false;
+        } else if (g.phase === 'hold') {
+          g.stabilityPct = gpuCalcStability();
+        }
+        g.phase = 'idle';
+      }
+      g.onDone = null;
       const btnGpu = document.getElementById('btnGpuToggle');
       if (btnGpu) {
         btnGpu.classList.remove('playing');
         btnGpu.textContent = tr('btnGpuStart');
       }
-      const badgeLeft = document.getElementById('gpuBadgeLeft');
-      if (badgeLeft && gpuState.avgFps > 0) {
-        badgeLeft.textContent = `WebGL 3D: Avg ${gpuState.avgFps} FPS`;
-      } else if (badgeLeft) {
-        badgeLeft.textContent = tr('gpuBadgeWait');
-      }
+      updateGpuUi();
     }
 
     function toggleGpuOnly() {
-      if (gpuState.running) stopGpuStressLoop();
-      else startGpuStressLoop();
+      if (gpuState.running) {
+        if (cpuState.running) stopAllSocTests();
+        else stopGpuStressLoop();
+      } else {
+        stopAllSocTests();
+        startGpuStressLoop({ stopAfterRamp: false });
+      }
     }
 
     function createCpuWorkerBlobUrl() {
@@ -2731,7 +2977,7 @@
       const summaryParts = [
         cpuState.singleScore ? `${currentLang === 'en' ? '1C' : 'Đơn'}: ${cpuState.singleScore}` : '',
         cpuState.multiScore ? `${currentLang === 'en' ? 'MC' : 'Đa'}: ${cpuState.multiScore}` : '',
-        gpuState.avgFps ? `GPU: ${gpuState.avgFps} FPS` : '',
+        gpuState.hasResult ? `GPU: ${gpuLevelText()}` : '',
         cpuState.stabilityPct !== null ? `${currentLang === 'en' ? 'Stab' : 'Ổn định'}: ${cpuState.stabilityPct}%` : ''
       ].filter(Boolean);
       if (descEl && summaryParts.length) {
@@ -2739,12 +2985,48 @@
       }
     }
 
+    function socFinishMessage(isStress) {
+      const en = currentLang === 'en';
+      const g = gpuState;
+      const cpuStab = cpuState.stabilityPct;
+      const cpuBad = cpuStab !== null && cpuStab < 75;
+      let gpuTxt = '';
+      let gpuBad = false;
+      if (g.error === 'lost' || g.lost) {
+        gpuTxt = en ? 'GPU: WebGL context lost (no result)' : 'GPU: mất WebGL context (không có kết quả)';
+        gpuBad = true;
+      } else if (g.error) {
+        gpuTxt = en ? 'GPU: WebGL unavailable' : 'GPU: WebGL không dùng được';
+        gpuBad = true;
+      } else if (g.hasResult && g.score === 0) {
+        gpuTxt = en ? `GPU: cannot hold ${g.refreshHz} FPS even at minimum load` : `GPU: không giữ nổi ${g.refreshHz} FPS ngay cả ở tải tối thiểu`;
+        gpuBad = true;
+      } else if (g.hasResult) {
+        gpuTxt = `GPU ${gpuLevelText()}`;
+        if (g.stabilityPct !== null) {
+          gpuTxt += en ? `, still ${g.stabilityPct}% of refresh rate at the end` : `, cuối bài còn giữ ${g.stabilityPct}% tần số quét`;
+          if (g.stabilityPct < 90) gpuBad = true;
+        }
+      }
+      const cpuTxt = cpuStab !== null ? (en ? `CPU stability ${cpuStab}%` : `CPU ổn định ${cpuStab}%`) : '';
+      const detail = [cpuTxt, gpuTxt].filter(Boolean).join(' · ');
+      if (cpuBad || gpuBad) {
+        return (en ? '⚠️ Done! ' : '⚠️ Hoàn tất! ') + detail
+          + (en ? ' (possible thermal throttling or hardware fault).' : ' (có dấu hiệu nóng/hạ xung hoặc lỗi phần cứng).');
+      }
+      return (en ? '✅ Done! ' : '✅ Hoàn tất! ') + detail
+        + (isStress
+          ? (en ? ' — no reset or freeze.' : ' — không sập nguồn hay treo máy.')
+          : '.');
+    }
+
     function startCpuRun(mode) {
       stopAllSocTests();
       cpuState.running = true;
       cpuState.history = [];
+      resetGpuResult();
       drawCpuChart();
-      startGpuStressLoop();
+      if (mode === 'stress') startGpuStressLoop({ stopAfterRamp: false });
 
       const btnBench = document.getElementById('btnCpuBench');
       const btnStress = document.getElementById('btnCpuStress');
@@ -2783,14 +3065,14 @@
         spawnWorkers(1);
         timerText.textContent = `0/${totalSec}s`;
         statusText.textContent = currentLang === 'en'
-          ? '⏳ Running Single-Core CPU (1 thread) + WebGL 3D GPU...'
-          : '⏳ Đang đo CPU Đơn nhân (1 luồng) + GPU 3D WebGL...';
+          ? '⏳ Running Single-Core CPU (1 thread)...'
+          : '⏳ Đang đo CPU Đơn nhân (1 luồng)...';
       } else {
         spawnWorkers(cpuState.threads);
         timerText.textContent = `0/${totalSec}s`;
         statusText.textContent = currentLang === 'en'
-          ? `🔥 Stressing all ${cpuState.threads} CPU cores + GPU 3D at 100% for 30s...`
-          : `🔥 Đang ép tải 100% toàn bộ ${cpuState.threads} nhân CPU + GPU 3D trong 30 giây...`;
+          ? `🔥 Stressing all ${cpuState.threads} CPU cores + GPU (probe load, then hold peak) for 30s...`
+          : `🔥 Đang ép tải toàn bộ ${cpuState.threads} nhân CPU + GPU (dò mức tải rồi giữ ở mức cao nhất) trong 30 giây...`;
       }
 
       cpuState.tickTimer = setInterval(() => {
@@ -2806,8 +3088,8 @@
           if (elapsedSec === singlePhaseSec) {
             spawnWorkers(cpuState.threads);
             statusText.textContent = currentLang === 'en'
-              ? `⚡ Running Multi-Core CPU (${cpuState.threads} threads) + GPU 3D...`
-              : `⚡ Đang đo CPU Đa nhân (${cpuState.threads} luồng) + GPU 3D...`;
+              ? `⚡ Running Multi-Core CPU (${cpuState.threads} threads)...`
+              : `⚡ Đang đo CPU Đa nhân (${cpuState.threads} luồng)...`;
           }
         } else {
           multiSecCount++;
@@ -2837,21 +3119,33 @@
         secOps = 0;
         timerText.textContent = `${elapsedSec}/${totalSec}s`;
 
+        if (elapsedSec >= totalSec && mode === 'bench') {
+          stopCpuWorkers();
+          cpuState.running = true;
+          btnBench.disabled = true;
+          btnStress.disabled = true;
+          btnStop.style.display = 'inline-flex';
+          timerText.textContent = 'GPU';
+          statusText.textContent = currentLang === 'en'
+            ? '🎮 Measuring GPU: raising the load step by step to find the highest level that still holds the refresh rate...'
+            : '🎮 Đang đo GPU: tăng tải dần để tìm mức cao nhất mà máy còn giữ được tần số quét...';
+          startGpuStressLoop({
+            stopAfterRamp: true,
+            onDone: () => {
+              stopAllSocTests();
+              timerText.textContent = tr('doneText');
+              updateSocCardSummary();
+              statusText.textContent = socFinishMessage(false);
+            }
+          });
+          return;
+        }
+
         if (elapsedSec >= totalSec) {
           stopAllSocTests();
           timerText.textContent = tr('doneText');
           updateSocCardSummary();
-
-          const finalStab = cpuState.stabilityPct !== null ? cpuState.stabilityPct : 100;
-          if (cpuState.stabilityPct !== null && cpuState.stabilityPct < 75) {
-            statusText.textContent = currentLang === 'en'
-              ? `⚠️ Done! Stability ${cpuState.stabilityPct}% (possible thermal throttling under heavy load).`
-              : `⚠️ Hoàn tất! Độ ổn định đạt ${cpuState.stabilityPct}% (máy có hiện tượng nóng hoặc hạ xung khi tải nặng).`;
-          } else {
-            statusText.textContent = currentLang === 'en'
-              ? `✅ Done! CPU + GPU stable (${finalStab}% · ${gpuState.avgFps} FPS), no reset or freeze.`
-              : `✅ Hoàn tất! CPU + GPU ổn định (${finalStab}% · ${gpuState.avgFps} FPS), không sập nguồn hay treo máy.`;
-          }
+          statusText.textContent = socFinishMessage(true);
         }
       }, 1000);
     }
@@ -3485,11 +3779,11 @@
         else if (val === false) { statusStr = tr('reportFail'); failCount++; }
 
         let extra = '';
-        if (key === 'cpu' && (cpuState.singleScore || cpuState.multiScore || gpuState.avgFps)) {
+        if (key === 'cpu' && (cpuState.singleScore || cpuState.multiScore || gpuState.hasResult)) {
           const pts = [
             cpuState.singleScore ? `${currentLang === 'en' ? '1C' : 'Đơn'} ${cpuState.singleScore}` : '',
             cpuState.multiScore ? `${currentLang === 'en' ? 'MC' : 'Đa'} ${cpuState.multiScore}` : '',
-            gpuState.avgFps ? `GPU ${gpuState.avgFps} FPS` : '',
+            gpuState.hasResult ? `GPU ${gpuLevelText()}${gpuState.stabilityPct !== null ? ' ' + gpuState.stabilityPct + '%' : ''}` : '',
             cpuState.stabilityPct !== null ? `${currentLang === 'en' ? 'Stab' : 'Ổn định'} ${cpuState.stabilityPct}%` : ''
           ].filter(Boolean).join(', ');
           if (pts) extra = ` (${pts})`;
