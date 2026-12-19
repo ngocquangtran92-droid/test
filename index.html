@@ -922,7 +922,7 @@
       left: 0;
       width: 100%;
       height: 100%;
-      min-height: 100vh;
+      min-height: 100dvh;
       z-index: 9999;
       background: #ffffff;
       touch-action: none;
@@ -951,6 +951,7 @@
       position: fixed;
       top: 0;
       left: 0;
+      box-sizing: content-box;
       width: 0;
       height: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -972,11 +973,38 @@
       border-radius: 999px;
       z-index: 10000;
       transition: opacity 0.15s ease;
+      pointer-events: none;
+    }
+
+    .touch-floating-bar .hud-btn {
+      pointer-events: auto;
     }
 
     .touch-floating-bar.faded {
       opacity: 0.15;
+    }
+
+    .touch-floating-bar.faded .hud-btn {
       pointer-events: none;
+    }
+
+    .strict-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .strict-row input {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      flex: none;
     }
 
     .hud-stat {
@@ -1570,6 +1598,11 @@
           <button type="button" class="size-opt active" id="sizeOpt-30" data-i18n="sizeStd" onclick="setTouchCellSize(30)">Chuẩn (30px)</button>
           <button type="button" class="size-opt" id="sizeOpt-40" data-i18n="sizeLarge" onclick="setTouchCellSize(40)">Lớn (40px)</button>
         </div>
+        <label class="strict-row" for="touchStrictChk">
+          <input type="checkbox" id="touchStrictChk" onchange="setStrictTouch(this.checked)" />
+          <span data-i18n="touchStrictLabel">Nghiêm ngặt: không tô ô khi cảm ứng mất tín hiệu quá 45 ms</span>
+        </label>
+        <p class="note" data-i18n="touchStrictHint">Mặc định app tô cả các ô nằm giữa hai điểm chạm nếu ngón vuốt liên tục (dưới 120 ms), nên có thể che mất dải liệt rất ngắn. Bật chế độ này để phát hiện dải liệt ngắn; cần vuốt đều tay, không quá nhanh.</p>
       </div>
 
       <div class="btn-stack">
@@ -1951,6 +1984,8 @@
         panelTouchNote2: '<strong>Lưu ý:</strong> Bài test chỉ kiểm tra vùng nội dung màn hình. Thanh trạng thái, tai thỏ / Dynamic Island và thanh điều hướng có thể không nhận thao tác chạm từ trang.',
         touchSizeLabel: 'Kích thước ô (tùy chỉnh):',
         touchStdSuffix: ' (Tiêu chuẩn)',
+        touchStrictLabel: 'Nghiêm ngặt: không tô ô khi cảm ứng mất tín hiệu quá 45 ms',
+        touchStrictHint: 'Mặc định app tô cả các ô nằm giữa hai điểm chạm nếu ngón vuốt liên tục (dưới 120 ms), nên có thể che mất dải liệt rất ngắn. Bật chế độ này để phát hiện dải liệt ngắn; cần vuốt đều tay, không quá nhanh.',
         sizeSmall: 'Nhỏ (22px)',
         sizeStd: 'Chuẩn (30px)',
         sizeLarge: 'Lớn (40px)',
@@ -2112,6 +2147,8 @@
         panelTouchNote2: '<strong>Note:</strong> This test only covers the viewport area. Status bar, notch / Dynamic Island, and home bar may not register web touches.',
         touchSizeLabel: 'Cell size (custom):',
         touchStdSuffix: ' (Standard)',
+        touchStrictLabel: 'Strict: do not fill cells when touch reports stall for more than 45 ms',
+        touchStrictHint: 'By default the app also fills the cells between two touch points while the finger keeps moving (under 120 ms), which can hide a very short dead strip. Turn this on to catch short dead strips; swipe at a steady, moderate speed.',
         sizeSmall: 'Small (22px)',
         sizeStd: 'Std (30px)',
         sizeLarge: 'Large (40px)',
@@ -3884,7 +3921,21 @@
     const floatingBar = document.getElementById('touchFloatingBar');
     const safeAreaProbe = document.getElementById('safeAreaProbe');
     const activeTouches = {};
-    const TOUCH_GAP_MS = 120;
+    const TOUCH_GAP_NORMAL_MS = 120;
+    const TOUCH_GAP_STRICT_MS = 45;
+    let strictTouch = false;
+    try { strictTouch = localStorage.getItem('diag_touch_strict') === '1'; } catch (e) {}
+    const strictChk = document.getElementById('touchStrictChk');
+    if (strictChk) strictChk.checked = strictTouch;
+
+    function setStrictTouch(on) {
+      strictTouch = !!on;
+      try { localStorage.setItem('diag_touch_strict', strictTouch ? '1' : '0'); } catch (e) {}
+    }
+
+    function touchGapMs() {
+      return strictTouch ? TOUCH_GAP_STRICT_MS : TOUCH_GAP_NORMAL_MS;
+    }
     const SUB_GRID = 3;
 
     let touchMode = 'classic';
@@ -3901,10 +3952,12 @@
       const cs = getComputedStyle(safeAreaProbe);
       const top = Math.max(0, Math.round(parseFloat(cs.height) || 0));
       const bottom = Math.max(0, Math.round(parseFloat(cs.paddingBottom) || 0));
-      return {
-        top: (!top && isStandalone && /iPhone/.test(navigator.userAgent)) ? 44 : top,
-        bottom: (!bottom && isStandalone && /iPhone/.test(navigator.userAgent)) ? 24 : bottom
-      };
+      const isIphoneApp = isStandalone && /iPhone/.test(navigator.userAgent);
+      const topFixed = (!top && isIphoneApp) ? 44 : top;
+      // Chỉ iPhone tai thỏ / Dynamic Island mới có home indicator.
+      // iPhone nút Home (SE, 6/7/8) có inset đáy = 0 thật, không được cộng thêm.
+      const bottomFixed = (!bottom && isIphoneApp && topFixed >= 40) ? 24 : bottom;
+      return { top: topFixed, bottom: bottomFixed };
     }
 
     function onSlideCellSize(val) {
@@ -4166,19 +4219,24 @@
       return changed;
     }
 
+    // Chỉ hiện 100% khi thật sự đủ ô; còn thiếu dù chỉ 1 ô vẫn tối đa 99%
+    function formatTouchPct(hit, total) {
+      if (total <= 0) return '0%';
+      if (hit >= total) return '100% ✓';
+      return `${Math.min(99, Math.floor((hit / total) * 100))}%`;
+    }
+
     function updateTouchHUD() {
       if (touchMode === 'modern') {
         let hitUnits = 0;
         for (let i = 0; i < targetBoxes.length; i++) hitUnits += getBoxHitCount(targetBoxes[i]);
         const totalUnits = targetBoxes.length * SUB_GRID * SUB_GRID;
-        const pct = totalUnits > 0 ? Math.round((hitUnits / totalUnits) * 100) : 0;
-        touchStats.textContent = `${pct}% | ${currentFingers} ${tr('touchFingers')}`;
+        touchStats.textContent = `${formatTouchPct(hitUnits, totalUnits)} | ${currentFingers} ${tr('touchFingers')}`;
         return;
       }
       let filled = 0;
       for (let i = 0; i < targetBoxes.length; i++) if (targetBoxes[i].hit) filled++;
-      const pct = targetBoxes.length > 0 ? Math.round((filled / targetBoxes.length) * 100) : 0;
-      touchStats.textContent = `${pct}% | ${currentFingers} ${tr('touchFingers')}`;
+      touchStats.textContent = `${formatTouchPct(filled, targetBoxes.length)} | ${currentFingers} ${tr('touchFingers')}`;
     }
 
     function stopTouchTest() {
@@ -4186,6 +4244,20 @@
       lockFullViewport(false);
       document.getElementById('mainContainer').style.display = 'block';
     }
+
+    // Xoay máy / đổi kích thước khi đang test: đo lại vùng chạm, nếu không canvas bị kéo giãn và lệch toạ độ
+    let touchResizeTimer = null;
+    window.addEventListener('resize', () => {
+      const overlay = document.getElementById('touchOverlay');
+      if (!overlay || overlay.style.display !== 'block') return;
+      clearTimeout(touchResizeTimer);
+      touchResizeTimer = setTimeout(() => {
+        if (overlay.style.display !== 'block') return;
+        const dim = measureOverlaySize(overlay);
+        if (Math.abs(dim.width - screenW) < 2 && Math.abs(dim.height - screenH) < 2) return;
+        startTouchTest(touchMode);
+      }, 250);
+    });
 
     lineCanvas.addEventListener('touchstart', (e) => {
       e.preventDefault();
@@ -4212,7 +4284,7 @@
       let changed = false;
       for (let t of e.changedTouches) {
         const prev = activeTouches[t.identifier];
-        const continuous = prev && (e.timeStamp - prev.t) <= TOUCH_GAP_MS;
+        const continuous = prev && (e.timeStamp - prev.t) <= touchGapMs();
         if (continuous) { if (markSegment(prev.x, prev.y, t.clientX, t.clientY)) changed = true; }
         else { if (markCellAt(t.clientX, t.clientY)) changed = true; }
         if (prev && touchMode === 'classic') {
