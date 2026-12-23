@@ -1202,7 +1202,7 @@
       left: 0;
       width: 100%;
       height: 100%;
-      min-height: 100vh;
+      min-height: 100dvh;
       max-height: none;
       aspect-ratio: auto;
       border-radius: 0;
@@ -1229,6 +1229,137 @@
       border-radius: 999px;
       padding: 8px 14px;
       font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Camera: độ phân giải, soi chi tiết, lấy nét */
+    #camPreview { object-fit: contain; }
+
+    .video-box.fullscreen { touch-action: none; }
+
+    .cam-res-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .cam-res-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .cam-res-bar .size-opt { flex: 1; }
+
+    .cam-tools-row {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 10px;
+    }
+
+    .cam-tools-row .btn {
+      flex: 1;
+      padding: 10px 8px;
+      font-size: 13px;
+    }
+
+    .cam-focus-manual {
+      display: none;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .cam-focus-manual.show { display: block; }
+
+    .cam-focus-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .cam-focus-manual input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    .cam-focus-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .cam-focus-btns .btn {
+      flex: 1;
+      padding: 9px 6px;
+      font-size: 12px;
+    }
+
+    .cam-focus-ring {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      margin: -32px 0 0 -32px;
+      border: 2px solid #facc15;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 5;
+    }
+
+    .cam-focus-ring.show { animation: camFocusPulse 0.9s ease-out; }
+
+    @keyframes camFocusPulse {
+      0% { opacity: 1; transform: scale(1.5); }
+      30% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1); }
+    }
+
+    .cam-fs-tools {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+      z-index: 10003;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .video-box.fullscreen .cam-fs-tools { display: flex; }
+
+    .cam-fs-chip {
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .cam-fs-tools-row {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .cam-fs-tools-row button {
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -1629,14 +1760,46 @@
         <div class="cam-empty" data-i18n="camLoading">Đang đọc danh sách camera...</div>
       </div>
 
-      <div class="video-box" id="camVideoBox" onclick="toggleCameraFullscreen()">
+      <div class="cam-res-bar" id="camResBar">
+        <span class="cam-res-lbl" data-i18n="camResLbl">Độ phân giải:</span>
+        <button type="button" class="size-opt" id="camRes-720" onclick="setCamRes('720')">720p</button>
+        <button type="button" class="size-opt active" id="camRes-1080" onclick="setCamRes('1080')">1080p</button>
+        <button type="button" class="size-opt" id="camRes-max" data-i18n="camResMax" onclick="setCamRes('max')">Tối đa</button>
+      </div>
+
+      <div class="video-box" id="camVideoBox">
         <video id="camPreview" autoplay playsinline muted></video>
+        <div class="cam-focus-ring" id="camFocusRing"></div>
         <div class="cam-rec-timer" id="camRecTimer">
           <span class="cam-rec-dot"></span>
           <span id="camRecClock">00:00</span>
         </div>
         <button type="button" class="cam-fs-btn" data-i18n="camFsBtn" onclick="event.stopPropagation(); toggleCameraFullscreen(true)">🔍 Toàn màn hình</button>
         <button type="button" class="cam-fs-close" data-i18n="camFsClose" onclick="event.stopPropagation(); toggleCameraFullscreen(false)">✕ Thu nhỏ</button>
+        <div class="cam-fs-tools">
+          <div class="cam-fs-chip" id="camFsChip">-</div>
+          <div class="cam-fs-tools-row">
+            <button type="button" data-i18n="camBtnRefocus" onclick="camRefocus()">🎯 Lấy nét lại</button>
+            <button type="button" id="btnCamZoomFs" onclick="camCycleZoom()">🔎 Soi chi tiết</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cam-tools-row">
+        <button type="button" class="btn btn-ghost" data-i18n="camBtnRefocus" onclick="camRefocus()">🎯 Lấy nét lại</button>
+        <button type="button" class="btn btn-ghost" id="btnCamZoom" onclick="camCycleZoom()">🔎 Soi chi tiết</button>
+      </div>
+
+      <div class="cam-focus-manual" id="camFocusManual">
+        <div class="cam-focus-head">
+          <span data-i18n="camFocusManualLbl">Lấy nét tay</span>
+          <span id="camFocusVal">-</span>
+        </div>
+        <input type="range" id="camFocusSlider" min="0" max="1" step="0.01" value="0" oninput="camSetManualFocus(this.value)" />
+        <div class="cam-focus-btns">
+          <button type="button" class="btn btn-ghost" data-i18n="camFocusAuto" onclick="camFocusAuto()">Tự động</button>
+          <button type="button" class="btn btn-ghost" data-i18n="camFocusSweep" onclick="camFocusSweep()">Quét lấy nét</button>
+        </div>
       </div>
 
       <div class="btn-row" style="margin-top:0; margin-bottom:10px;">
@@ -1644,6 +1807,7 @@
       </div>
 
       <p class="note" id="cameraStatus" data-i18n="camDefaultStatus">Nhấn Cam Trước hoặc chọn loại Cam Sau để mở camera.</p>
+      <p class="note" id="camFocusInfo"></p>
       <p class="note" id="cameraList"></p>
 
       <div class="btn-row">
@@ -2009,6 +2173,12 @@
         camFsClose: '✕ Thu nhỏ',
         camRecBtnIdle: '🔴 Quay test (không lưu)',
         camDefaultStatus: 'Nhấn Cam Trước hoặc chọn loại Cam Sau để mở camera.',
+        camResLbl: 'Độ phân giải:',
+        camResMax: 'Tối đa',
+        camBtnRefocus: '🎯 Lấy nét lại',
+        camFocusManualLbl: 'Lấy nét tay',
+        camFocusAuto: 'Tự động',
+        camFocusSweep: 'Quét lấy nét',
         camTestedTag: '✓ Đã mở',
         camKindBack: 'Cam Sau Chính',
         camKindUltra: 'Cam Siêu Rộng',
@@ -2174,6 +2344,12 @@
         camFsClose: '✕ Exit',
         camRecBtnIdle: '🔴 Stress Record (unsaved)',
         camDefaultStatus: 'Select Front or Rear camera lens to preview.',
+        camResLbl: 'Resolution:',
+        camResMax: 'Max',
+        camBtnRefocus: '🎯 Refocus',
+        camFocusManualLbl: 'Manual focus',
+        camFocusAuto: 'Auto',
+        camFocusSweep: 'Focus sweep',
         camTestedTag: '✓ Opened',
         camKindBack: 'Main Rear',
         camKindUltra: 'Ultra Wide',
@@ -2350,6 +2526,9 @@
       if (netStep && !netState.running && !netState.finished && netState.pingMs === null) netStep.textContent = tr('readyText');
 
       renderNetTiles();
+      updateCamResUi();
+      updateCamZoomUi();
+      renderCamFocusInfo();
 
       updateGpuUi();
 
@@ -4180,7 +4359,7 @@
       const suffix = sizePx === 30 ? tr('touchStdSuffix') : '';
       const lbl = document.getElementById('cellSizeLabel');
       if (lbl) lbl.textContent = `${sizePx}px${suffix}`;
-      document.querySelectorAll('.size-opt').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.size-options .size-opt').forEach(btn => btn.classList.remove('active'));
       const presetBtn = document.getElementById(`sizeOpt-${sizePx}`);
       if (presetBtn) presetBtn.classList.add('active');
     }
@@ -4531,6 +4710,17 @@
     // --- 3. Test Camera ---
     let camSelectedId = null;
     let camReqId = 0;
+    let camRes = '1080';
+    try { const sr = localStorage.getItem('diag_cam_res'); if (sr === '720' || sr === '1080' || sr === 'max') camRes = sr; } catch (e) {}
+    let camCaps = null;
+    let camSettings = null;
+    const camZoom = { s: 1, tx: 0, ty: 0, level: 0, native: false };
+    let camFocusTimer = null;
+    let camFocusHintShown = false;
+    let camManualFocus = false;
+    let camFocusBusy = false;
+    let camFocusPending = null;
+    let camSweepId = 0;
     let camList = [];
     const camTestedIds = new Set();
     let camStressRecorder = null;
@@ -4640,6 +4830,8 @@
       box.classList.toggle('fullscreen', next);
       document.documentElement.classList.toggle('lock-scroll', next);
       document.body.classList.toggle('lock-scroll', next);
+      if (!next) camResetZoom();
+      else updateCamZoomUi();
     }
 
     const CAM_RE = {
@@ -4696,6 +4888,13 @@
       if (currentStream) { currentStream.getTracks().forEach(t => t.stop()); currentStream = null; }
       const videoEl = document.getElementById('camPreview');
       if (videoEl) { try { videoEl.pause(); } catch (e) {} videoEl.srcObject = null; videoEl.classList.remove('mirror'); }
+      camCaps = null;
+      camSettings = null;
+      camManualFocus = false;
+      camSweepId++;
+      clearTimeout(camFocusTimer);
+      camResetZoom();
+      camHideFocusTools();
       return had;
     }
 
@@ -4782,7 +4981,7 @@
       for (let attempt = 0; attempt < 2 && !stream; attempt++) {
         if (attempt > 0) { await camSleep(400); if (stale()) return; }
         try {
-          const video = { width: { ideal: 1280 }, height: { ideal: 720 } };
+          const video = camVideoConstraints(attempt);
           if (wantId) video.deviceId = { exact: wantId };
           else video.facingMode = { ideal: 'environment' };
           stream = await navigator.mediaDevices.getUserMedia({ video, audio: false });
@@ -4815,23 +5014,415 @@
       const activeId = settings.deviceId || wantId || null;
 
       videoEl.classList.toggle('mirror', classifyCam(trackLabel) === 'front' || settings.facingMode === 'user');
+      camCaps = camTrackCaps(track);
+      camSettings = settings;
+      camFocusHintShown = false;
+      setupCamFocusTools();
+      renderCamFocusInfo();
+      updateCamZoomUi();
       if (activeId) camTestedIds.add(activeId);
       renderCameraButtons(activeId);
 
       const infoEl = document.getElementById('cameraList');
       if (infoEl) {
         infoEl.textContent = camList.length
-          ? (currentLang === 'en' ? `Tested ${camTestedIds.size}/${camList.length} cameras · Tap preview for fullscreen.` : `Đã test ${camTestedIds.size}/${camList.length} camera · Chạm vào khung hình để phóng to toàn màn hình.`)
+          ? (currentLang === 'en' ? `Tested ${camTestedIds.size}/${camList.length} cameras · Tap the preview for fullscreen, then tap again to focus.` : `Đã test ${camTestedIds.size}/${camList.length} camera · Chạm khung hình để phóng to toàn màn hình; khi toàn màn hình, chạm để lấy nét.`)
           : '';
       }
 
-      say((currentLang === 'en' ? 'Showing: ' : 'Đang hiển thị: ') + (trackLabel || 'camera'));
+      say((currentLang === 'en' ? 'Showing: ' : 'Đang hiển thị: ') + camInfoText(trackLabel, settings, videoEl));
     }
 
     function selectCamera(deviceId) {
       camSelectedId = deviceId || null;
       openSelectedCamera();
     }
+
+    // --- Camera: độ phân giải, soi chi tiết, lấy nét ---
+    function camVideoConstraints(attempt) {
+      if (attempt > 0 || camRes === '720') return { width: { ideal: 1280 }, height: { ideal: 720 } };
+      if (camRes === 'max') return { width: { ideal: 4096 }, height: { ideal: 3072 } };
+      return { width: { ideal: 1920 }, height: { ideal: 1080 } };
+    }
+
+    function updateCamResUi() {
+      ['720', '1080', 'max'].forEach((k) => {
+        const el = document.getElementById('camRes-' + k);
+        if (el) el.classList.toggle('active', k === camRes);
+      });
+    }
+
+    function setCamRes(r) {
+      if (r === camRes) return;
+      camRes = r;
+      try { localStorage.setItem('diag_cam_res', r); } catch (e) {}
+      updateCamResUi();
+      if (isCameraPanelOpen()) openSelectedCamera();
+    }
+
+    function camTrackCaps(track) {
+      try { return (track && track.getCapabilities) ? (track.getCapabilities() || {}) : {}; } catch (e) { return {}; }
+    }
+
+    function camInfoText(label, settings, videoEl) {
+      const w = (videoEl && videoEl.videoWidth) || (settings && settings.width) || 0;
+      const h = (videoEl && videoEl.videoHeight) || (settings && settings.height) || 0;
+      const parts = [label || 'camera'];
+      if (w && h) parts.push(`${w}×${h}`);
+      if (settings && settings.frameRate) parts.push(`${Math.round(settings.frameRate)}fps`);
+      return parts.join(' · ');
+    }
+
+    function camUpdateChip() {
+      const chip = document.getElementById('camFsChip');
+      if (!chip) return;
+      const v = document.getElementById('camPreview');
+      const w = v ? v.videoWidth : 0;
+      const h = v ? v.videoHeight : 0;
+      const z = camZoom.s > 1.001 ? ` · ×${camZoom.s.toFixed(1)}` : '';
+      chip.textContent = (w && h ? `${w}×${h}` : '-') + z;
+    }
+
+    // CSS px cho mỗi điểm ảnh video khi hình vừa khung (contain)
+    function camFitScale() {
+      const box = document.getElementById('camVideoBox');
+      const v = document.getElementById('camPreview');
+      if (!box || !v || !v.videoWidth || !v.videoHeight) return 0;
+      const r = box.getBoundingClientRect();
+      return Math.min(r.width / v.videoWidth, r.height / v.videoHeight);
+    }
+
+    function applyCamTransform() {
+      const v = document.getElementById('camPreview');
+      if (!v) return;
+      if (camZoom.s <= 1.001) { v.style.transform = ''; return; }
+      const m = v.classList.contains('mirror') ? -1 : 1;
+      v.style.transform = `translate(${camZoom.tx}px, ${camZoom.ty}px) scale(${m * camZoom.s}, ${camZoom.s})`;
+    }
+
+    function clampCamPan() {
+      const box = document.getElementById('camVideoBox');
+      const v = document.getElementById('camPreview');
+      const fit = camFitScale();
+      if (!box || !v || !fit) return;
+      const r = box.getBoundingClientRect();
+      const mx = Math.max(0, (v.videoWidth * fit * camZoom.s - r.width) / 2);
+      const my = Math.max(0, (v.videoHeight * fit * camZoom.s - r.height) / 2);
+      camZoom.tx = Math.max(-mx, Math.min(mx, camZoom.tx));
+      camZoom.ty = Math.max(-my, Math.min(my, camZoom.ty));
+    }
+
+    function updateCamZoomUi() {
+      const en = currentLang === 'en';
+      let label;
+      if (camZoom.s > 1.001) {
+        const x = `×${camZoom.s.toFixed(1)}`;
+        label = camZoom.level === 1 && camZoom.native ? `🔎 100% · ${x}` : `🔎 ${x}`;
+        label += en ? ' · tap to change' : ' · bấm để đổi';
+      } else {
+        label = en ? '🔎 Inspect detail' : '🔎 Soi chi tiết';
+      }
+      ['btnCamZoom', 'btnCamZoomFs'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = label;
+      });
+      camUpdateChip();
+    }
+
+    function camResetZoom() {
+      camZoom.s = 1;
+      camZoom.tx = 0;
+      camZoom.ty = 0;
+      camZoom.level = 0;
+      camZoom.native = false;
+      applyCamTransform();
+      updateCamZoomUi();
+    }
+
+    // Vừa khung -> 100% (1 điểm ảnh video = 1 điểm CSS, tối thiểu ×2) -> gấp đôi -> vừa khung
+    function camCycleZoom() {
+      const box = document.getElementById('camVideoBox');
+      if (!box || !currentStream) return;
+      if (!box.classList.contains('fullscreen')) toggleCameraFullscreen(true);
+      const fit = camFitScale();
+      if (!fit) return;
+      const native = 1 / fit;
+      const l1 = Math.max(2, native);
+      const levels = [1, l1, Math.min(10, l1 * 2)];
+      camZoom.level = (camZoom.level + 1) % levels.length;
+      camZoom.s = levels[camZoom.level];
+      camZoom.native = native >= 2;
+      camZoom.tx = 0;
+      camZoom.ty = 0;
+      clampCamPan();
+      applyCamTransform();
+      updateCamZoomUi();
+    }
+
+    function camFocusModes() {
+      return camCaps && camCaps.focusMode ? Array.from(camCaps.focusMode) : [];
+    }
+
+    function camCanFocusControl() {
+      return camFocusModes().length > 0;
+    }
+
+    function camShowFocusRing(x, y) {
+      const box = document.getElementById('camVideoBox');
+      const ring = document.getElementById('camFocusRing');
+      if (!box || !ring) return;
+      const r = box.getBoundingClientRect();
+      ring.style.left = `${x - r.left}px`;
+      ring.style.top = `${y - r.top}px`;
+      ring.classList.remove('show');
+      void ring.offsetWidth;
+      ring.classList.add('show');
+    }
+
+    // Toạ độ chạm -> toạ độ 0..1 trên khung hình gốc của camera (tính cả phóng to, kéo và lật gương)
+    function camClientToNorm(x, y) {
+      const box = document.getElementById('camVideoBox');
+      const v = document.getElementById('camPreview');
+      const fit = camFitScale();
+      if (!box || !v || !fit) return null;
+      const r = box.getBoundingClientRect();
+      let lx = (x - r.left - r.width / 2 - camZoom.tx) / camZoom.s;
+      const ly = (y - r.top - r.height / 2 - camZoom.ty) / camZoom.s;
+      if (v.classList.contains('mirror')) lx = -lx;
+      const nx = 0.5 + lx / (v.videoWidth * fit);
+      const ny = 0.5 + ly / (v.videoHeight * fit);
+      if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return null;
+      return { x: +nx.toFixed(4), y: +ny.toFixed(4) };
+    }
+
+    async function camApplyFocus(nx, ny) {
+      const track = currentStream && currentStream.getVideoTracks()[0];
+      if (!track) return false;
+      const modes = camFocusModes();
+      const mode = modes.includes('single-shot') ? 'single-shot' : (modes.includes('continuous') ? 'continuous' : null);
+      if (!mode) return false;
+      const poi = (typeof nx === 'number' && typeof ny === 'number') ? { pointsOfInterest: [{ x: nx, y: ny }] } : {};
+      try {
+        await track.applyConstraints({ advanced: [Object.assign({ focusMode: mode }, poi)] });
+      } catch (e1) {
+        try { await track.applyConstraints({ advanced: [{ focusMode: mode }] }); } catch (e2) { return false; }
+      }
+      camManualFocus = false;
+      renderCamFocusInfo();
+      if (mode === 'single-shot' && modes.includes('continuous')) {
+        clearTimeout(camFocusTimer);
+        camFocusTimer = setTimeout(() => {
+          if (camManualFocus) return;
+          try { track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); } catch (e) {}
+        }, 1800);
+      }
+      return true;
+    }
+
+    function camNotifyNoFocusControl() {
+      if (camFocusHintShown) return;
+      camFocusHintShown = true;
+      showCamStatus(currentLang === 'en'
+        ? 'This browser does not let web pages control focus (e.g. Safari on iPhone): the camera focuses by itself. Use "Refocus" to reopen the camera and focus again.'
+        : 'Trình duyệt này không cho trang web điều khiển lấy nét (như Safari trên iPhone): camera tự lấy nét. Bấm "Lấy nét lại" để mở lại camera và lấy nét từ đầu.', false);
+    }
+
+    async function camFocusAtClient(x, y) {
+      camShowFocusRing(x, y);
+      const n = camClientToNorm(x, y);
+      if (!n) return;
+      if (!camCanFocusControl()) { camNotifyNoFocusControl(); return; }
+      const ok = await camApplyFocus(n.x, n.y);
+      showCamStatus(ok
+        ? (currentLang === 'en' ? '🎯 Focused at the tapped point.' : '🎯 Đã lấy nét tại điểm chạm.')
+        : (currentLang === 'en' ? 'Could not focus at this point.' : 'Không lấy nét được tại điểm này.'), !ok);
+    }
+
+    async function camRefocus() {
+      if (!currentStream) {
+        showCamStatus(currentLang === 'en' ? 'Please wait for the camera to open first.' : 'Vui lòng đợi camera mở lên rồi mới lấy nét.', true);
+        return;
+      }
+      if (camFocusModes().includes('single-shot')) {
+        const ok = await camApplyFocus(null, null);
+        showCamStatus(ok
+          ? (currentLang === 'en' ? '🎯 Refocused.' : '🎯 Đã lấy nét lại.')
+          : (currentLang === 'en' ? 'Could not refocus.' : 'Không lấy nét lại được.'), !ok);
+        return;
+      }
+      showCamStatus(currentLang === 'en' ? 'Reopening the camera to focus again...' : 'Đang mở lại camera để lấy nét lại...', false);
+      openSelectedCamera();
+    }
+
+    function camHideFocusTools() {
+      const wrap = document.getElementById('camFocusManual');
+      if (wrap) wrap.classList.remove('show');
+      const info = document.getElementById('camFocusInfo');
+      if (info) info.textContent = '';
+    }
+
+    function camUpdateFocusVal(v) {
+      const el = document.getElementById('camFocusVal');
+      if (el) el.textContent = `${(+v).toFixed(2)} m`;
+    }
+
+    function setupCamFocusTools() {
+      const wrap = document.getElementById('camFocusManual');
+      if (!wrap) return;
+      const fd = camCaps && camCaps.focusDistance;
+      const canManual = !!(fd && typeof fd.min === 'number' && typeof fd.max === 'number' && fd.max > fd.min) && camFocusModes().includes('manual');
+      wrap.classList.toggle('show', canManual);
+      if (canManual) {
+        const slider = document.getElementById('camFocusSlider');
+        const max = isFinite(fd.max) ? fd.max : fd.min + 10;
+        slider.min = fd.min;
+        slider.max = max;
+        slider.step = fd.step || ((max - fd.min) / 100);
+        const cur = camSettings && typeof camSettings.focusDistance === 'number' ? camSettings.focusDistance : fd.min;
+        slider.value = cur;
+        camUpdateFocusVal(cur);
+      }
+    }
+
+    function renderCamFocusInfo() {
+      const el = document.getElementById('camFocusInfo');
+      if (!el) return;
+      if (!currentStream) { el.textContent = ''; return; }
+      const en = currentLang === 'en';
+      const modes = camFocusModes();
+      if (!modes.length) {
+        el.textContent = en
+          ? 'Focus: this browser does not expose focus control (e.g. Safari on iPhone). The camera focuses automatically; use "Refocus" to reopen it.'
+          : 'Lấy nét: trình duyệt này không cho điều khiển lấy nét (như Safari trên iPhone). Camera tự lấy nét; bấm "Lấy nét lại" để mở lại camera.';
+        return;
+      }
+      const parts = [];
+      if (modes.includes('continuous')) parts.push(en ? 'continuous autofocus' : 'tự lấy nét liên tục');
+      if (modes.includes('single-shot')) parts.push(en ? 'tap to focus (fullscreen)' : 'chạm để lấy nét (khi toàn màn hình)');
+      if (modes.includes('manual') && camCaps.focusDistance) parts.push(en ? 'manual focus' : 'chỉnh tay được');
+      el.textContent = (en ? 'Focus: ' : 'Lấy nét: ') + parts.join(' · ')
+        + (camManualFocus ? (en ? ' (manual now)' : ' (đang chỉnh tay)') : '');
+    }
+
+    async function camSetManualFocus(v) {
+      camUpdateFocusVal(v);
+      camManualFocus = true;
+      clearTimeout(camFocusTimer);
+      camSweepId++;
+      if (camFocusBusy) { camFocusPending = v; return; }
+      camFocusBusy = true;
+      try {
+        let val = v;
+        while (val !== null && val !== undefined) {
+          camFocusPending = null;
+          const track = currentStream && currentStream.getVideoTracks()[0];
+          if (!track) break;
+          try {
+            await track.applyConstraints({ advanced: [{ focusMode: 'manual', focusDistance: +val }] });
+          } catch (e) {
+            showCamStatus(currentLang === 'en' ? 'Manual focus is not available on this camera.' : 'Camera này không chỉnh tay được.', true);
+            break;
+          }
+          val = camFocusPending;
+        }
+      } finally {
+        camFocusBusy = false;
+        camFocusPending = null;
+      }
+      renderCamFocusInfo();
+    }
+
+    async function camFocusAuto() {
+      camSweepId++;
+      clearTimeout(camFocusTimer);
+      const track = currentStream && currentStream.getVideoTracks()[0];
+      camManualFocus = false;
+      if (track) {
+        const modes = camFocusModes();
+        const mode = modes.includes('continuous') ? 'continuous' : (modes.includes('single-shot') ? 'single-shot' : null);
+        if (mode) { try { await track.applyConstraints({ advanced: [{ focusMode: mode }] }); } catch (e) {} }
+      }
+      renderCamFocusInfo();
+    }
+
+    // Quét gần -> xa -> gần: hình phải lần lượt rõ rồi mờ; nếu không đổi, mô-tơ lấy nét có thể có vấn đề
+    async function camFocusSweep() {
+      const track = currentStream && currentStream.getVideoTracks()[0];
+      const fd = camCaps && camCaps.focusDistance;
+      if (!track || !fd) return;
+      const myId = ++camSweepId;
+      clearTimeout(camFocusTimer);
+      const min = fd.min;
+      const max = isFinite(fd.max) ? fd.max : fd.min + 10;
+      const slider = document.getElementById('camFocusSlider');
+      const steps = 20;
+      camManualFocus = true;
+      showCamStatus(currentLang === 'en'
+        ? 'Sweeping focus near → far → near: the image should go sharp, then blurry. If it never changes, the focus motor may be faulty.'
+        : 'Đang quét lấy nét gần → xa → gần: hình phải lần lượt rõ rồi mờ. Nếu hình không đổi độ nét, mô-tơ lấy nét có thể có vấn đề.', false);
+      for (let i = 0; i <= steps * 2; i++) {
+        if (myId !== camSweepId || !currentStream) return;
+        const t = i <= steps ? i / steps : 2 - i / steps;
+        const v = min + (max - min) * t;
+        try {
+          await track.applyConstraints({ advanced: [{ focusMode: 'manual', focusDistance: v }] });
+        } catch (e) {
+          showCamStatus(currentLang === 'en' ? 'Manual focus is not available on this camera.' : 'Camera này không chỉnh tay được.', true);
+          return;
+        }
+        if (slider) slider.value = v;
+        camUpdateFocusVal(v);
+        await camSleep(100);
+      }
+      if (myId === camSweepId) await camFocusAuto();
+    }
+
+    function camOnTap(x, y) {
+      const box = document.getElementById('camVideoBox');
+      if (!box) return;
+      if (!box.classList.contains('fullscreen')) {
+        if (currentStream) toggleCameraFullscreen(true);
+        return;
+      }
+      camFocusAtClient(x, y);
+    }
+
+    (function initCamGestures() {
+      const box = document.getElementById('camVideoBox');
+      if (!box) return;
+      let st = null;
+      box.addEventListener('pointerdown', (e) => {
+        if (e.target && e.target.closest && e.target.closest('button')) return;
+        st = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), tx: camZoom.tx, ty: camZoom.ty, moved: false };
+      });
+      box.addEventListener('pointermove', (e) => {
+        if (!st || e.pointerId !== st.id) return;
+        const dx = e.clientX - st.x;
+        const dy = e.clientY - st.y;
+        if (!st.moved && Math.hypot(dx, dy) > 8) st.moved = true;
+        if (st.moved && camZoom.s > 1.001) {
+          camZoom.tx = st.tx + dx;
+          camZoom.ty = st.ty + dy;
+          clampCamPan();
+          applyCamTransform();
+        }
+      });
+      const finish = (e, cancelled) => {
+        if (!st || e.pointerId !== st.id) return;
+        const tap = !cancelled && !st.moved && Date.now() - st.t < 600;
+        st = null;
+        if (tap) camOnTap(e.clientX, e.clientY);
+      };
+      box.addEventListener('pointerup', (e) => finish(e, false));
+      box.addEventListener('pointercancel', (e) => finish(e, true));
+    })();
+
+    window.addEventListener('resize', () => { if (camZoom.s > 1.001) camResetZoom(); });
+    (function () {
+      const pv = document.getElementById('camPreview');
+      if (pv) pv.addEventListener('resize', camUpdateChip);
+    })();
+    updateCamResUi();
 
     // --- 5. Loa ---
     let activeAudioEl = null;
