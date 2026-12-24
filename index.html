@@ -1934,7 +1934,7 @@
         </div>
       </div>
 
-      <p class="note" data-i18n="cpuFpsNote">Lưu ý: điểm GPU là mức tải cao nhất mà máy còn giữ được gần đủ tần số quét (60/120 Hz). Chỉ dùng để so sánh cùng đời máy hoặc trước/sau khi sửa, không so giữa các trình duyệt khác nhau.</p>
+      <p class="note" data-i18n="cpuFpsNote">Lưu ý: "Mức N" là mức tải GPU cao nhất mà máy còn giữ được từ 93% tần số quét trở lên; "200+" nghĩa là đã chạm trần bài đo. Tần số quét (số sau dấu @) là số khung hình mỗi giây mà trình duyệt vẽ được, không phải tần số quét vật lý của màn hình, nên có thể thấp hơn thông số của máy (ví dụ máy 120 Hz nhưng chỉ vẽ 60 Hz, hoặc 30 Hz khi bật Chế độ nguồn điện thấp). Con số % là phần tần số quét còn giữ được ở cuối bài giữ tải. Điểm chỉ mang tính tương đối: chỉ so sánh giữa cùng đời máy, cùng trình duyệt, cùng tần số quét, cùng chế độ đo (Ép tải chạy cùng lúc với CPU nên điểm có thể thấp hơn) và cùng điều kiện (máy nguội, tắt Chế độ nguồn điện thấp).</p>
 
       <div class="gpu-stage">
         <canvas id="gpuWebglCanvas" width="380" height="132"></canvas>
@@ -2201,7 +2201,7 @@
         gpuFpsLbl: 'Đồ họa GPU (WebGL)',
         cpuStabLbl: 'Ổn định tải SoC',
         cpuRatioSub: 'Hệ số nhân',
-        cpuFpsNote: 'Lưu ý: điểm GPU là mức tải cao nhất mà máy còn giữ được gần đủ tần số quét (60/120 Hz). Chỉ dùng để so sánh cùng đời máy hoặc trước/sau khi sửa, không so giữa các trình duyệt khác nhau.',
+        cpuFpsNote: 'Lưu ý: "Mức N" là mức tải GPU cao nhất mà máy còn giữ được từ 93% tần số quét trở lên; "200+" nghĩa là đã chạm trần bài đo. Tần số quét (số sau dấu @) là số khung hình mỗi giây mà trình duyệt vẽ được, không phải tần số quét vật lý của màn hình, nên có thể thấp hơn thông số của máy (ví dụ máy 120 Hz nhưng chỉ vẽ 60 Hz, hoặc 30 Hz khi bật Chế độ nguồn điện thấp). Con số % là phần tần số quét còn giữ được ở cuối bài giữ tải. Điểm chỉ mang tính tương đối: chỉ so sánh giữa cùng đời máy, cùng trình duyệt, cùng tần số quét, cùng chế độ đo (Ép tải chạy cùng lúc với CPU nên điểm có thể thấp hơn) và cùng điều kiện (máy nguội, tắt Chế độ nguồn điện thấp).',
         gpuBadgeWait: 'GPU: chờ chạy',
         cpuChartTitle: 'Biểu đồ xung nhịp & độ ổn định',
         cpuChartPlaceholder: 'Bấm "Chấm điểm" hoặc "Ép tải CPU+GPU" để vẽ biểu đồ',
@@ -2368,7 +2368,7 @@
         gpuFpsLbl: 'GPU (WebGL)',
         cpuStabLbl: 'SoC Stability',
         cpuRatioSub: 'Scaling ratio',
-        cpuFpsNote: 'Note: the GPU level is the highest load the device can still run at close to its refresh rate (60/120 Hz). Compare only on the same model or before/after a repair, not across different browsers.',
+        cpuFpsNote: 'Note: "Lvl N" is the highest GPU load the device can still run at 93% of its refresh rate or better; "200+" means the test ceiling was reached. The refresh rate (the number after @) is the frame rate the browser manages to draw, not the physical refresh rate of the screen, so it can be lower than the stated spec of the device (for example, a 120 Hz device that only draws at 60 Hz, or 30 Hz in Low Power Mode). The % value is the share of the refresh rate still held at the end of the hold phase. Scores are relative only: compare them on the same device model, browser, refresh rate and test mode (Stress runs alongside the CPU, so its score may be lower), and under the same conditions (device cool, Low Power Mode off).',
         gpuBadgeWait: 'GPU: idle',
         cpuChartTitle: 'Performance & Stability Chart',
         cpuChartPlaceholder: 'Tap "Benchmark" or "Stress CPU+GPU" to plot',
