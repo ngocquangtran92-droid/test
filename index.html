@@ -1389,13 +1389,6 @@
     }
 
     /* 5. Speaker Grid */
-    .speaker-main-pair {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
     .speaker-sub-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -1637,7 +1630,7 @@
           </div>
           <div>
             <div class="card-title" data-i18n="cardSpeakerTitle">Loa Trên & Loa Dưới</div>
-            <div class="card-desc" data-i18n="cardSpeakerDesc">Kiểm tra tín hiệu trái / phải</div>
+            <div class="card-desc" data-i18n="cardSpeakerDesc">Nghe thử âm trầm, âm cao & vệ sinh loa</div>
           </div>
         </button>
 
@@ -1846,7 +1839,7 @@
     <!-- 5. Panel Loa -->
     <div class="panel" id="panel-speaker">
       <div class="panel-header">
-        <div class="panel-title" data-i18n="panelSpeakerTitle">5. Kiểm Tra Kênh Âm Thanh</div>
+        <div class="panel-title" data-i18n="panelSpeakerTitle">5. Kiểm Tra Loa</div>
         <button type="button" class="btn btn-ghost" data-i18n="btnClose" onclick="closeAllTests()">Đóng</button>
       </div>
 
@@ -1855,28 +1848,17 @@
           <span data-i18n="spkCleanTitle">🔊 Vệ sinh loa</span>
           <span class="sub" data-i18n="spkCleanSub">Âm trầm · 1 phút</span>
         </button>
-        <button type="button" class="spk-btn" onclick="playWavStereo(250, 'both', this)">
+        <button type="button" class="spk-btn" onclick="playBeep(250, this)">
           <span data-i18n="spkLowTitle">2 loa Trầm</span>
           <span class="sub">250Hz</span>
         </button>
-        <button type="button" class="spk-btn" onclick="playWavStereo(3500, 'both', this)">
+        <button type="button" class="spk-btn" onclick="playBeep(3500, this)">
           <span data-i18n="spkHighTitle">2 loa Cao</span>
           <span class="sub">3.5kHz</span>
         </button>
         <button type="button" class="spk-btn" style="color:var(--danger);" onclick="stopTone()">
           <span data-i18n="spkStopTitle">Tắt tiếng</span>
           <span class="sub" data-i18n="spkStopSub">Dừng phát</span>
-        </button>
-      </div>
-
-      <div class="speaker-main-pair">
-        <button type="button" class="spk-btn" onclick="playWavStereo(750, 'left', this)">
-          <span data-i18n="spkLeftTitle">🔊 Loa Trái</span>
-          <span class="sub" data-i18n="spkLeftSub">Kênh Left (L)</span>
-        </button>
-        <button type="button" class="spk-btn" onclick="playWavStereo(750, 'right', this)">
-          <span data-i18n="spkRightTitle">🔊 Loa Phải</span>
-          <span class="sub" data-i18n="spkRightSub">Kênh Right (R)</span>
         </button>
       </div>
 
@@ -2121,7 +2103,7 @@
         cardMicTitle: 'Micro thu âm',
         cardMicDesc: 'Đo sóng âm & ghi 10s nghe lại',
         cardSpeakerTitle: 'Loa Trên & Loa Dưới',
-        cardSpeakerDesc: 'Kiểm tra tín hiệu trái / phải',
+        cardSpeakerDesc: 'Nghe thử âm trầm, âm cao & vệ sinh loa',
         cardGyroTitle: 'Cảm biến xoay & Lắc',
         cardGyroDesc: 'Con quay hồi chuyển 3 trục',
         cardCpuTitle: 'Test CPU / GPU & Ép tải',
@@ -2194,17 +2176,13 @@
         micRecBtnAgain: '🎙️ Ghi lại 10 giây',
         micPlayBtnIdle: '▶️ Phát lại',
         micPlayBtnStop: '⏹️ Dừng phát',
-        panelSpeakerTitle: '5. Kiểm Tra Kênh Âm Thanh',
+        panelSpeakerTitle: '5. Kiểm Tra Loa',
         spkCleanTitle: '🔊 Vệ sinh loa',
         spkCleanSub: 'Âm trầm · 1 phút',
         spkLowTitle: '2 loa Trầm',
         spkHighTitle: '2 loa Cao',
         spkStopTitle: 'Tắt tiếng',
         spkStopSub: 'Dừng phát',
-        spkLeftTitle: '🔊 Loa Trái',
-        spkLeftSub: 'Kênh Left (L)',
-        spkRightTitle: '🔊 Loa Phải',
-        spkRightSub: 'Kênh Right (R)',
         spkBrushNote: 'Vệ sinh khe loa: dùng cọ lông mềm, chải nhẹ.',
         spkWarningHtml: '<strong>Âm lượng:</strong> Tăng bằng nút iPhone trước khi phát. Trang web không thể tự tăng âm lượng hệ thống; bấm “Tắt tiếng” để dừng ngay.',
         spkPlayingMsg: 'Đang phát tín hiệu âm thanh.',
@@ -2292,7 +2270,7 @@
         cardMicTitle: 'Microphone',
         cardMicDesc: 'Live level & 10s record playback',
         cardSpeakerTitle: 'Top & Bottom Speakers',
-        cardSpeakerDesc: 'Left / Right stereo channel test',
+        cardSpeakerDesc: 'Low / high tone test & speaker cleaning',
         cardGyroTitle: 'Gyroscope & Motion',
         cardGyroDesc: '3-axis orientation sensor',
         cardCpuTitle: 'CPU / GPU & Stress Test',
@@ -2365,17 +2343,13 @@
         micRecBtnAgain: '🎙️ Re-record 10s',
         micPlayBtnIdle: '▶️ Play',
         micPlayBtnStop: '⏹️ Stop',
-        panelSpeakerTitle: '5. Stereo Speaker Test',
+        panelSpeakerTitle: '5. Speaker Test',
         spkCleanTitle: '🔊 Clean Speaker',
         spkCleanSub: 'Low tone · 1 min',
         spkLowTitle: 'Both Low',
         spkHighTitle: 'Both High',
         spkStopTitle: 'Stop Audio',
         spkStopSub: 'Mute',
-        spkLeftTitle: '🔊 Left Speaker',
-        spkLeftSub: 'Left Channel (L)',
-        spkRightTitle: '🔊 Right Speaker',
-        spkRightSub: 'Right Channel (R)',
         spkBrushNote: 'Speaker mesh care: gently brush with a soft-bristle brush.',
         spkWarningHtml: '<strong>Volume:</strong> Adjust using your phone buttons before playing. Web pages cannot change system volume; tap “Stop Audio” to mute.',
         spkPlayingMsg: 'Playing audio signal.',
@@ -5428,7 +5402,7 @@
     let activeAudioEl = null;
     let activeBlobUrl = null;
 
-    function buildStereoWavUrl(freq, targetSpeaker) {
+    function buildBeepWavUrl(freq) {
       const sampleRate = 44100;
       const durationSec = 1.4;
       const numSamples = Math.floor(sampleRate * durationSec);
@@ -5452,18 +5426,18 @@
         const edge = Math.min((t - (inBeep1 ? 0.02 : 0.40)) / 0.008, ((inBeep1 ? 0.26 : 0.64) - t) / 0.008);
         const envelope = inBeep ? Math.max(0, Math.min(1, edge)) : 0;
         const pcmVal = Math.max(-32767, Math.min(32767, Math.round(Math.sin(2 * Math.PI * freq * t) * amp * envelope * 32767)));
-        view.setInt16(offset, (targetSpeaker === 'right' || targetSpeaker === 'both') ? pcmVal : 0, true);
-        view.setInt16(offset + 2, (targetSpeaker === 'left' || targetSpeaker === 'both') ? pcmVal : 0, true);
+        view.setInt16(offset, pcmVal, true);
+        view.setInt16(offset + 2, pcmVal, true);
         offset += 4;
       }
       return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
     }
 
-    function playWavStereo(freq, targetSpeaker, btnEl) {
+    function playBeep(freq, btnEl) {
       stopTone();
       document.querySelectorAll('.spk-btn').forEach(b => b.classList.remove('playing'));
       if (btnEl) btnEl.classList.add('playing');
-      activeBlobUrl = buildStereoWavUrl(freq, targetSpeaker);
+      activeBlobUrl = buildBeepWavUrl(freq);
       activeAudioEl = new Audio(activeBlobUrl);
       activeAudioEl.loop = true;
       activeAudioEl.playsInline = true;
